@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Custom Back-Office Apps & Route Tools for Small Businesses</title>
+<meta name="description" content="Custom back-office apps, route planning and operations tools for small businesses. Built fast, priced fairly, no bloated SaaS subscriptions.">
+<style>
+:root{--bg:#ffffff;--ink:#10262b;--mut:#54696e;--card:#f2f7f7;--line:#d9e5e6;--deep:#0b4f5c;--aqua:#16a3b1;--accent:#f0603f;--soft:#e6f6f7}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:17px}
+a{color:var(--deep)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);z-index:10}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{font-weight:800;color:var(--deep);text-decoration:none;font-size:1.1rem}
+nav.links{display:none;gap:22px}
+nav.links a{text-decoration:none;color:var(--mut);font-weight:600;font-size:.95rem}
+@media(min-width:760px){nav.links{display:flex}}
+.btn{display:inline-block;padding:13px 22px;border-radius:10px;font-weight:700;text-decoration:none;border:2px solid transparent;line-height:1.2}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:#d94f31}
+.btn.ghost{border-color:var(--deep);color:var(--deep)}
+.btn.sm{padding:8px 14px;font-size:.9rem;background:var(--deep);color:#fff}
+.hero{background:linear-gradient(160deg,var(--deep),#083a44);color:#fff;padding:64px 0 72px}
+.hero h1{font-size:clamp(2rem,5.5vw,3.2rem);line-height:1.12;margin:0 0 18px;letter-spacing:-.02em}
+.hero p{font-size:1.15rem;max-width:640px;color:#d6ecef;margin:0 0 28px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero .btn.ghost{border-color:#fff;color:#fff}
+.badges{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;padding:0;list-style:none}
+.badges li{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 14px;font-size:.9rem}
+section{padding:64px 0}
+section.alt{background:var(--card)}
+h2{font-size:clamp(1.6rem,4vw,2.2rem);margin:0 0 10px;letter-spacing:-.01em}
+.lead{color:var(--mut);max-width:680px;margin:0 0 32px}
+.grid{display:grid;gap:18px}
+@media(min-width:760px){.grid.three{grid-template-columns:repeat(3,1fr)}.grid.two{grid-template-columns:1fr 1fr}}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:24px}
+.card h3{margin:0 0 8px;font-size:1.15rem}
+.card p{margin:0;color:var(--mut)}
+.num{display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--deep);font-weight:800;align-items:center;justify-content:center;margin-bottom:12px}
+.demo{display:grid;gap:28px;align-items:start}
+@media(min-width:820px){.demo{grid-template-columns:1.3fr 1fr}}
+.demo-box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(11,79,92,.08)}
+.tag{display:inline-block;background:var(--soft);color:var(--deep);font-weight:700;font-size:.8rem;padding:4px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
+.feats{padding-left:20px;margin:14px 0 22px;color:var(--mut)}
+.feats li{margin:4px 0}
+.pins{background:var(--deep);color:#fff;border-radius:14px;padding:24px}
+.pins h3{margin:0 0 12px}
+.pins table{width:100%;border-collapse:collapse}
+.pins td{padding:8px 0;border-bottom:1px solid rgba(255,255,255,.18)}
+.pins td:last-child{text-align:right;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:1.2rem;letter-spacing:.08em}
+.pins p{font-size:.9rem;color:#cfe6e9;margin:14px 0 0}
+.offer{border:2px solid var(--aqua);border-radius:16px;padding:28px;background:#fff}
+.price{font-size:1.6rem;font-weight:800;color:var(--deep);margin:6px 0 12px}
+ul.check{list-style:none;padding:0;margin:0 0 18px}
+ul.check li{padding-left:28px;position:relative;margin:6px 0}
+ul.check li::before{content:"✓";position:absolute;left:0;color:var(--aqua);font-weight:800}
+.contact{background:var(--deep);color:#fff;text-align:center}
+.contact .lead{color:#d6ecef;margin-left:auto;margin-right:auto}
+.contact .email{font-size:1.25rem;font-weight:700;margin:18px 0 0}
+footer{padding:28px 0;color:var(--mut);font-size:.9rem;text-align:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#">Back-Office Apps</a>
+  <nav class="links"><a href="#demo">Live Demo</a><a href="#pilot">Pilot Offer</a><a href="#how">How It Works</a><a href="#contact">Contact</a></nav>
+  <a class="btn sm" href="#contact">Get in touch</a>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <h1>Custom back-office apps &amp; route/ops tools for small businesses</h1>
+  <p>Scheduling, routes, customer records, job logs and follow-ups, built around how your business actually runs. Built fast, priced fairly, and no bloated SaaS subscriptions full of features you never use.</p>
+  <div class="cta"><a class="btn primary" href="#demo">Try the live demo</a><a class="btn ghost" href="#pilot">See the pilot offer</a></div>
+  <ul class="badges"><li>Works on phones &amp; desktops</li><li>Tailored to your workflow</li><li>You own your tool</li></ul>
+</div></div>
+
+<section id="demo"><div class="wrap">
+  <h2>Featured live demo: Lakeside Spa Care (Spa Route)</h2>
+  <p class="lead">A working operations app for a hot tub service company. Sign in and click around; it runs entirely in your browser with sample data, so you can't break anything.</p>
+  <div class="demo">
+    <div class="demo-box">
+      <span class="tag">Interactive Demo</span>
+      <h3 style="margin:0 0 6px">Spa Route for Lakeside Spa Care</h3>
+      <p style="margin:0;color:var(--mut)">One app for the manager, the techs on the road, and new hires in training.</p>
+      <ul class="feats">
+        <li>Manager board with route planning and automatic route optimization</li>
+        <li>Tech stop view with water-test checklists, service logs and a tub-fill timer</li>
+        <li>Trainee mode with a guided 32-step checklist</li>
+        <li>Customer records: plans, gate codes, tub models and visit history</li>
+        <li>Billing and payment tracking, plus issue follow-ups</li>
+        <li>Ready-to-send customer update texts, and Google Maps / Calendar links</li>
+      </ul>
+      <a class="btn primary" href="./spa-route-demo/">Open the Lakeside Spa Care demo →</a>
+    </div>
+    <div class="pins">
+      <h3>Demo Logins</h3>
+      <table>
+        <tr><td>Manager</td><td>1234</td></tr>
+        <tr><td>Tech (Jake)</td><td>1111</td></tr>
+        <tr><td>Trainee (Sam)</td><td>4444</td></tr>
+      </table>
+      <p>Pick a role, enter its PIN, and try it on your phone or computer. Use "Reset demo data" at the bottom of the page to start fresh any time.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="pilot" class="alt"><div class="wrap">
+  <h2>Pilot Offer</h2>
+  <p class="lead">I'm taking on a small number of pilot clients at a discounted starter price in exchange for honest feedback and a testimonial.</p>
+  <div class="grid two">
+    <div class="offer">
+      <span class="tag">Pilot spot</span>
+      <div class="price">Discounted starter build</div>
+      <ul class="check">
+        <li>A custom back-office app or tool for your business</li>
+        <li>Built from a short call about how you work today</li>
+        <li>Working prototype to review within days</li>
+        <li>Adjustments based on your feedback</li>
+      </ul>
+      <p style="color:var(--mut);margin:0">In return: your feedback during the build and a short testimonial once it's working for you.</p>
+    </div>
+    <div class="card">
+      <span class="tag">Optional</span>
+      <div class="price">Ongoing hosting &amp; support</div>
+      <ul class="check">
+        <li>Hosting and updates handled for you</li>
+        <li>Small changes and new features as you grow</li>
+        <li>Multi-device sync and real logins when you need them</li>
+        <li>No long-term lock-in</li>
+      </ul>
+      <p style="color:var(--mut);margin:0">Pricing depends on scope; we'll quote it after the first call.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <p class="lead">Simple, and light on your time.</p>
+  <div class="grid three">
+    <div class="card"><span class="num">1</span><h3>15-minute evening call</h3><p>Tell us how your business runs today: what you track, what's manual, and what slows you down.</p></div>
+    <div class="card"><span class="num">2</span><h3>Working prototype in days</h3><p>We build a working version you can click through and test, then adjust it with your feedback.</p></div>
+    <div class="card"><span class="num">3</span><h3>Launch &amp; support</h3><p>Your team starts using it, and we can keep hosting and improving it if you'd like.</p></div>
+  </div>
+</div></section>
+
+<section id="contact" class="contact"><div class="wrap">
+  <h2>Want a tool like this for your business?</h2>
+  <p class="lead">Send a short note about what you do and what's taking up your time. We'll reply to set up a quick call.</p>
+  <a class="btn primary" href="mailto:[YOUR_EMAIL]?subject=Back-office%20app%20inquiry">Email us about a pilot</a>
+  <p class="email">[YOUR_EMAIL]</p>
+</div></section>
+
+<footer><div class="wrap">Custom back-office apps &amp; route/ops tools for small businesses.</div></footer>
+</body>
+</html>

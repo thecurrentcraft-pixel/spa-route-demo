@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spa Route Interactive Demo | Lakeside Spa Care</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical field tool, calm and fast to read on a phone in the sun
+   IDEA: a spa water test strip; every reading is a coloured pad checked against its safe band
+   PICTURE: the live route map, numbered stops joined by each tech's coloured line
+   COLOUR and TYPE: deep spa teal band, white ground, aqua actions, coral only for problems; Outfit + Manrope
+   LAYOUT: teal band with title and key numbers, map beside the work list, one column under 900px */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1517);--ink:light-dark(#0f2629,#e4f0f1);--mut:light-dark(#587074,#93abaf);
+--card:light-dark(#f1f7f7,#122427);--line:light-dark(#d3e2e3,#253d41);
+--deep:light-dark(#0b4f5c,#0a3a43);--aqua:#22b8c6;--coral:#f0603f;
+--okbg:light-dark(#d7f3e6,#123a2c);--okfg:light-dark(#0c6a47,#7fe0b6);
+--badbg:light-dark(#ffe2d9,#43211a);--badfg:light-dark(#a5311a,#ffab95);
+--map:light-dark(#e9f3f2,#0f2125);--street:light-dark(#d0e1e0,#1c3539);--lake:light-dark(#bfe2e9,#143c46)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Manrope,sans-serif;line-height:1.08;margin:0 0 .3em;text-wrap:balance;font-weight:700}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:24px}h3{font-size:18px}
+.band{padding:clamp(20px,3.5vw,40px) max(4vw,16px)}.in{max-width:1240px;margin:0 auto}
+.bar{background:var(--deep);color:#fff;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:8px max(4vw,16px);border-bottom:1px solid rgba(255,255,255,.12)}
+.brand{display:flex;gap:8px;align-items:center;font:700 20px Outfit,sans-serif}
+nav{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+nav button,.linkbtn{background:none;border:0;color:#cfe9ec;font:600 15px Manrope,sans-serif;padding:10px 14px;border-radius:999px;min-height:44px;cursor:pointer}
+nav button[aria-current=true]{background:rgba(255,255,255,.15);color:#fff}
+.who{font-size:14px;color:#cfe9ec}
+@media(max-width:700px){.bar nav{order:3;flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar nav button{white-space:nowrap;padding:10px 12px}.bar .who{margin-inline-start:auto}}
+.top{background:var(--deep);color:#fff;padding-top:12px}.top p{color:#cfe9ec;margin:0}
+.toprow{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.stat{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:700 clamp(26px,3vw,36px) Outfit,sans-serif;line-height:1.1}.stat span{font-size:14px;color:#cfe9ec}
+.stat.alert b{color:#ffb39f}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:10px 18px;border-radius:10px;border:0;background:var(--aqua);color:#032b31;font:700 15px Manrope,sans-serif;text-decoration:none;cursor:pointer;text-align:center}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px var(--line)}
+.top .btn.ghost{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
+.btn.big{width:100%;font-size:17px;min-height:54px}.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+input,select,textarea{font:16px Manrope,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.top input{background:#fff;color:#0f2629;width:auto;border:0}
+label{display:block;font-weight:600;font-size:14px}label>input,label>select,label>textarea{margin-top:4px}
+small,.small{font-size:13px;color:var(--mut);font-weight:400}.mut{color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.map{aspect-ratio:1.4;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--map)}
+.map svg{display:block;width:100%;height:100%}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px;align-items:start}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:24px}
+.panel{background:var(--card);border-radius:14px;padding:16px}
+.panel+.panel{margin-top:14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.colhead{display:flex;align-items:center;gap:8px}.colhead h3{margin:0;flex:1}
+.meter{height:8px;border-radius:9px;background:rgba(127,160,165,.25);overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;background:var(--c,var(--aqua));border-radius:9px}
+.jobs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.job{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;background:var(--bg);border-radius:10px;padding:10px;border:1px solid var(--line)}
+.job .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.job .acts select{width:auto;min-height:36px;padding:4px 8px;font-size:14px;flex:1}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font:700 14px Outfit,sans-serif;flex:none}
+.job b,.sc b{display:block;line-height:1.3}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--card);color:var(--ink);white-space:nowrap}
+.tag.coral{background:var(--badbg);color:var(--badfg)}.tag.ok{background:var(--okbg);color:var(--okfg)}.tag.aq{background:var(--aqua);color:#032b31}
+.x{background:none;border:0;color:var(--mut);font-size:20px;cursor:pointer;min-width:36px;min-height:36px;border-radius:8px}
+.flash{background:var(--badbg);color:var(--badfg);padding:10px 14px;border-radius:10px;font-weight:600;margin-bottom:14px}.flash.ok{background:var(--okbg);color:var(--okfg)}
+.bills{list-style:none;margin:6px 0 0;padding:0}.bill{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.bill .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}.bsub{grid-column:2/-1}.bsub.panel{background:var(--bg);border:1px solid var(--line)}.bgrp{margin:18px 0 0;font-size:16px}
+.sets{display:grid;gap:12px}.sets>.panel{margin:0}.sset{padding:0}.sset summary{display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:56px;cursor:pointer;list-style:none;border-radius:14px}.sset summary::-webkit-details-marker{display:none}
+.sset summary:hover{background:rgba(0,0,0,.03)}.sset .st{display:grid;gap:2px;flex:1}.sset .st b{font:700 18px Outfit,sans-serif}.sset summary::after{content:"▾";font-size:18px;color:var(--mut);transition:transform .2s}.sset[open] summary::after{transform:rotate(180deg)}.sbody{padding:0 16px 16px}
+.bill.pend{background:#fff8e1;border-radius:10px;padding-inline:8px}.applybar{position:sticky;bottom:12px;z-index:5;margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--deep);color:#fff;border-radius:14px;padding:12px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.pm{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-weight:800;font-size:15px;flex:none;vertical-align:middle}.pm.ok{background:var(--okbg);color:var(--okfg)}.pm.no{background:var(--badbg);color:var(--badfg)}
+.pm.sm{width:20px;height:20px;font-size:12px;margin-inline-end:6px;vertical-align:-3px}.ckpaid{display:inline-flex;gap:8px;align-items:center;font-weight:700;min-height:44px;padding:0 6px;cursor:pointer}.ckpaid input{width:20px;height:20px}
+@media(max-width:600px){.bill{grid-template-columns:auto minmax(0,1fr)}.bill .acts{grid-column:1/-1;justify-content:flex-start}.bsub{grid-column:1/-1}}
+.err{color:var(--coral);font-weight:600;margin:6px 0 0;min-height:1em}
+.stops{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.stopcard{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:var(--card);border:1.5px solid transparent;border-radius:14px;padding:14px;color:inherit;font:inherit;cursor:pointer}
+.stopcard.next{border-color:var(--aqua)}.stopcard.done{opacity:.6}
+.stops li{display:flex;gap:8px;align-items:stretch}.mvb{display:grid;gap:6px;flex:none}.mvb button{width:44px;min-height:44px;border-radius:10px;border:0;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);color:inherit;font:700 18px Manrope,sans-serif;cursor:pointer}.mvb button:disabled{opacity:.3;cursor:default}
+.sc{flex:1;display:grid}
+.back{background:none;border:0;color:var(--aqua);font:700 16px Manrope,sans-serif;cursor:pointer;min-height:44px;padding:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:14px 0}
+.facts div{background:var(--card);border-radius:10px;padding:10px 12px}.facts span{display:block;font-size:13px;color:var(--mut)}
+.step{border:1.5px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.step.ok{border-color:var(--okfg)}
+fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled{opacity:.45}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.seg label{position:relative;font-weight:600}
+.seg input{position:absolute;opacity:0;inset:0;width:auto;min-height:0}
+.seg span{display:inline-flex;min-height:44px;align-items:center;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);cursor:pointer;font-size:15px}
+.seg input:checked+span{background:var(--deep);color:#fff;border-color:var(--deep)}
+.seg input:focus-visible+span{outline:3px solid var(--aqua)}
+.q{margin-top:16px}.q>.lab{font-weight:700;font-size:15px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin:6px 6px 0 0}
+.chip.ok{background:var(--okbg);color:var(--okfg)}.chip.low,.chip.high{background:var(--badbg);color:var(--badfg)}
+.chem{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}.chk input{width:22px;height:22px;min-height:0}
+.sms{background:var(--card);border-radius:18px 18px 18px 4px;padding:14px 16px;font-size:15px;max-width:600px;white-space:pre-wrap}
+.sms.sent{background:var(--aqua);color:#032b31;border-radius:18px 18px 4px 18px}
+.rep{background:var(--card);border-radius:14px;padding:16px;border:1.5px solid transparent}.rep.flag{border-color:var(--coral)}
+.rep header{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;align-items:flex-start}.rep header>div{min-width:0;flex:1 1 220px}
+.rday{margin:6px 0 -4px;font-size:15px;color:var(--ink)}.rday:not(:first-child){margin-top:14px}
+.fu{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}.fu .row{gap:6px}.porder{flex-basis:100%;background:var(--bg);border:1px solid var(--line)}.linkbtn.dark{color:var(--ink);text-decoration:underline;min-height:32px;padding:4px 8px;font-size:13px}
+.tubline{margin:10px 0;padding:8px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pad{border-radius:10px;padding:6px 12px;background:var(--bg);font-size:13px;border:1px solid var(--line)}
+.pad b{display:block;font:700 18px Outfit,sans-serif;color:var(--ink)}
+.pad.ok{background:var(--okbg);border-color:transparent}.pad.bad{background:var(--badbg);border-color:transparent}.pad.bad b{color:var(--badfg)}
+.note{background:var(--badbg);color:var(--badfg);border-radius:10px;padding:10px 12px;margin:8px 0}
+.reps{display:grid;gap:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;padding:8px}td{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+.nw{white-space:nowrap}
+.login{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:center;max-width:1100px;margin:0 auto}
+.pick{display:grid;gap:8px;margin:14px 0}
+.pick label{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;border:1.5px solid transparent;font-size:16px}
+.pick label:has(input:checked){border-color:var(--aqua)}.pick input{width:20px;height:20px;min-height:0}
+.msgs{display:grid;gap:16px}.msg .meta{font-size:13px;color:var(--mut);margin-bottom:4px}
+.fillbar{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;background:var(--aqua);color:#032b31;padding:8px max(4vw,16px);position:sticky;top:0;z-index:5;font-weight:600}
+.fillbar.ring{background:var(--coral);color:#fff}.fillbar .btn.ghost{box-shadow:inset 0 0 0 1.5px currentColor}
+@media(prefers-reduced-motion:no-preference){.fillbar.ring{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{filter:brightness(1.18)}}}
+.per{display:flex;flex-wrap:wrap;gap:4px;background:rgba(255,255,255,.1);border-radius:999px;padding:4px}
+.per button{background:none;border:0;color:#fff;border-radius:999px;padding:8px 16px;min-height:40px;font:600 15px Manrope,sans-serif;cursor:pointer}
+.per button[aria-pressed=true]{background:#fff;color:#0b4f5c}
+.bars{display:grid;gap:14px;margin-top:12px}
+.brow{display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr) 3em;gap:12px;align-items:center}
+.btrack{height:24px;background:var(--bg);border-radius:6px;overflow:hidden}.btrack i{display:block;height:100%;background:var(--c);border-radius:6px}
+.bnum{font:700 20px Outfit,sans-serif;text-align:right}
+.num2{text-align:right;font-variant-numeric:tabular-nums}table.grid td,table.grid th{padding:8px 10px}
+.panel.scroll{margin-top:16px}.scroll{overflow-x:auto}
+@media(max-width:600px){.brow{grid-template-columns:minmax(0,1fr) 3em}.btrack{grid-column:1/-1;grid-row:2}}
+.rsec{margin-bottom:22px}.rsec summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;cursor:pointer;padding:12px 0;border-bottom:2px solid var(--line);margin-bottom:14px;list-style:none}
+.rsec summary::-webkit-details-marker{display:none}.rsec summary h2{margin:0}.rsec summary .small{flex-basis:100%}
+.rdot{width:14px;height:14px;border-radius:50%;background:var(--okfg)}.rs-chem .rdot{background:var(--aqua)}.rs-repair .rdot{background:#e08a00}.rs-emergency .rdot{background:var(--coral)}
+.rsec summary::after{content:'Show';margin-left:auto;font-size:14px;color:var(--mut);font-weight:600}.rsec[open] summary::after{content:'Hide'}
+.hist h3{margin-bottom:8px}.okline{color:var(--okfg);font-weight:600;margin:0}
+.logl{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.logl li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px}.logl .small{display:block}
+.warnstep{border-color:var(--coral)}
+.worklist{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:8px}
+.wk{background:var(--card);border-radius:10px;padding:8px 12px;align-items:flex-start;line-height:1.35;cursor:pointer;border:1.5px solid transparent}
+.wk:has(input:checked){border-color:var(--aqua)}.wk input{flex:none;margin-top:1px}
+.x:disabled{opacity:.3;cursor:default}
+.tlist{display:grid;gap:6px;margin-top:6px}.wk:has(input:disabled){opacity:.5;cursor:default}.wk.cur{border-color:var(--aqua);background:var(--bg)}
+.wk:has(input:checked){opacity:1}.wk input:checked+*{color:var(--mut)}
+.up{margin-bottom:12px}.up summary{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}.up summary::-webkit-details-marker{display:none}
+.upstop{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}.upstop .sc{gap:3px}
+.phone{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;margin-bottom:18px;color:var(--ink)}.phone ol{padding-left:20px;margin:8px 0}.phone li{margin-bottom:6px}
+#qr{background:#fff;padding:10px;border-radius:12px;width:188px;min-height:188px}#qr img,#qr canvas{display:block}
+@media(max-width:600px){.phone{grid-template-columns:minmax(0,1fr)}}
+.foot{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+.pickmap{cursor:crosshair}
+@media(max-width:900px){.split,.cols,.login{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.chem{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.meter i{transition:width .5s ease}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<div id="app"><p class="band">Loading Spa Route…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const TODAY=ymd(new Date());
+const addDays=(s,n)=>{const t=pd(s);t.setDate(t.getDate()+n);return ymd(t)};
+const fmtDate=s=>s?pd(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}):'—';
+const clockM=m=>{m=Math.round(m);const h=Math.floor(m/60)%24;return `${h%12||12}:${pad(m%60)} ${h<12?'AM':'PM'}`};
+const clockT=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+const SHOP={x:7,y:5,addr:'100 Commerce Way'};const TOWN='Lakeside';
+const RANGE={ph:[7.2,7.8],Chlorine:[1,3],Bromine:[3,5],alk:[80,120]};
+const CHEMS=['pH Up','pH Down','Alkalinity Up','Chlorine granules','Bromine tablets','Non-chlorine shock','Defoamer','Clarifier','Scale & stain control'];
+const OPT={level:['Low','OK','High','Drained'],clean:['Clean','Light debris, cleaned','Heavy debris, cleaned','Needs drain & refill'],filter:['Deep cleaned','Replaced','Needs replacement'],cover:['Good','Worn','Damaged']};
+const RATES=['Very low','Low','OK','High','Very high'];
+const TYPES=['Regular maintenance','Repair','Winterize','Drain & clean'];
+const TYPEPH={'Regular maintenance':'regular maintenance visit','Repair':'repair visit','Winterize':'winterizing service','Drain & clean':'drain and clean service'};
+const TESTS=[['ph','phv','pH'],['sanr','sanv','Sanitizer'],['alk','alkv','Alkalinity']];
+const autoRate=(v,[a,b])=>{v=+v;const m=(b-a)/2;return v<a-m?'Very low':v<a?'Low':v<=b?'OK':v<=b+m?'High':'Very high'};
+const endP=s=>s+(/[.!?]$/.test(s)?'':'.');
+const KEY='spa-route-proto-v10';
+const isTrainee=()=>{if(!S.session||S.session.role!=='tech')return false;const t=tech(S.session.tid);return !!(t&&(t.trainer||t.tier===1))};
+const TUBS=['Cal Spas','Jacuzzi','Sundance','Hot Spring','Bullfrog','Master Spas','Caldera','Coleman','Other'];
+const brandOf=c=>TUBS.find(b=>b!=='Other'&&(c.tub||'').toLowerCase().includes(b.toLowerCase()))||'';
+const tubLoc=c=>(c.tub||'').split(',')[0];
+const tubModel=c=>{const s=(c.tub||'').split(',');return (s.length>1?s.slice(1).join(','):s[0]).trim()||'Not on file'};
+const TTYPES=[['Regular maintenance','Maintenance'],['Drain & clean','Drain and clean'],['Winterize','Winterize']];
+const TSTEPS=[['Open up',['Connect hose','Spray off cover','Undo straps','Open cover']],
+  ['Inspect the water',['Color','Smell','Debris','Floating devices','Discoloration','Cleanliness','Water level']],
+  ['Service',['Remove debris','Add shock','Test chemicals','Make sure the filter area is clean and nothing will get sucked down into the motor','Remove filter','Open airflow','Open jets and waterfalls','Turn jets on','Add chemicals as needed','Wipe down inside of cover','Wipe down shell','Skim if needed','Retest chemicals','Turn off and close jets','Spray out filter and bucket','Add water if needed']],
+  ['Close up',['Clean outside of cover','Condition cover','Reconnect straps','Clean up and remove trash or debris','Reconnect equipment, weather permitting',"Make sure the customer's property is secure, for example the gate is closed",'Confirm the job is done and the customer message is ready to send']]];
+const TTOTAL=TSTEPS.reduce((n,s)=>n+s[1].length,0);
+const TWORK=['Inspected and cleaned your hot tub','Shocked and balanced the water','Cleaned the filter','Wiped down the shell and the inside of the cover','Cleaned and conditioned the cover','Strapped the cover down and secured the property'];
+const WORK=['All levels are normal now','Added conditioner to the cover to keep it in good shape','Cleaned the shell and waterline','Cleaned the filter','Vacuumed debris from the tub','Shocked the water to clear it up','Checked jets and pumps, all running well','Cleaned the cover top and underside'];const APP_URL=window.location.href.split('#')[0].split('?')[0];
+const CATS=[['ok','No issues','All readings in range, nothing to fix.'],['chem','Chemical issues','pH, sanitizer or alkalinity outside the normal range.'],['repair','Repair or replace','Repair jobs, issues reported by the tech, or parts that need replacing.'],['emergency','Emergency','Jobs sent out as emergencies.']];
+const repCat=j=>{const r=j.report;if(j.urgent)return 'emergency';
+  if(r.issue||j.type==='Repair'||r.filter==='Needs replacement'||r.cover==='Damaged'||r.clean==='Needs drain & refill')return 'repair';
+  if(['ph','sanr','alk'].some(k=>r[k]&&r[k]!=='OK'))return 'chem';return 'ok'};
+const catTag=j=>{const k=repCat(j),l=CATS.find(x=>x[0]===k)[1];return `<span class="tag ${k==='ok'?'ok':k==='chem'?'aq':'coral'}">${l}</span>`};
+const histOf=cid=>S.jobs.filter(j=>j.cid===cid&&j.status==='done').sort((a,b)=>b.doneAt-a.doneAt);
+const alertsOf=cid=>{const o=[];histOf(cid).slice(0,3).forEach((j,i)=>{const r=j.report;if(r.issue)o.push({d:j.date,t:r.note});if(i===0)for(const f of flags(r))o.push({d:j.date,t:f})});return o};
+const whoAmI=()=>S.session.role==='mgr'?'Manager':tech(S.session.tid).name;
+function histHTML(c){
+  const h=histOf(c.id),al=alertsOf(c.id),notes=[...(c.log||[])].sort((a,b)=>b.at-a.at);
+  return `<div class="hist"><h3>Customer history</h3>
+  ${al.length?`<div class="note"><b>Heads up from recent visits</b><ul style="margin:6px 0 0;padding-left:20px">${al.map(a=>`<li>${fmtDate(a.d)}: ${esc(a.t)}</li>`).join('')}</ul></div>`:'<p class="okline">No problems found on the last visits.</p>'}
+  <div class="q"><div class="lab">Notes</div>${notes.length?`<ul class="logl">${notes.map(n=>`<li><span class="small">${new Date(n.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${esc(n.by)}</span>${esc(n.text)}</li>`).join('')}</ul>`:'<p class="small">No notes yet.</p>'}
+  <form data-form="clog" data-cid="${c.id}" class="row" style="margin-top:8px;flex-wrap:nowrap"><input name="t" placeholder="Add a note for whoever visits next" aria-label="New note"><button class="btn sm">Add note</button></form></div>
+  <div class="q"><div class="lab">Previous work (${h.length})</div>${h.length?`<ul class="logl">${h.slice(0,6).map(j=>`<li><span class="small">${fmtDate(j.date)} · ${esc(tech(j.tid).name)}</span>${esc(j.type||'Regular maintenance')} ${catTag(j)}${j.report.cnote?`<span class="small" style="display:block">Told customer: ${esc(j.report.cnote)}</span>`:''}</li>`).join('')}</ul>`:'<p class="small">No previous visits.</p>'}</div></div>`;
+}
+const crewNames=r=>(r.crewIds||[]).map(id=>tech(id)?.name).filter(Boolean);
+const filling=j=>!!(j.fill&&j.fill.start&&!j.fill.end&&j.status!=='done');
+let AC=null;const initAudio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}};
+const beep=()=>{if(!AC)return;try{const t=AC.currentTime;for(let i=0;i<3;i++){const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.35;o.frequency.value=880;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.3,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.25);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+.3)}}catch(e){}};
+let S=null;const U={tab:'board',date:TODAY,stop:null,edit:null,flash:'',issuesOnly:false,reset:0};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const cById=id=>S.customers.find(c=>c.id===id);const cOf=j=>cById(j.cid);
+const tech=id=>S.techs.find(t=>t.id===id);
+const me=()=>{if(S.session.role==='mgr')return 'mgr';const t=tech(S.session.tid);return t&&t.trainer?t.trainer:S.session.tid};
+const crew=()=>S.techs.filter(t=>!t.removed&&!t.trainer);
+const staff=()=>S.techs.filter(t=>!t.removed&&!t.isMgr);
+const traineesOf=id=>S.techs.filter(t=>!t.removed&&t.trainer===id);
+const TIERS=['Tier 1 (trainee)','Tier 2 (technician)','Tier 3 (senior tech)','Tier 4 (lead)'];
+const tierName=t=>TIERS[(t.tier||2)-1]||'Tier '+t.tier;
+const COLORS=['#1c74d4','#2a9148','#c2185b','#7c4dff','#00897b','#6d4c41','#3949ab','#9e7700'];const jobById=id=>S.jobs.find(j=>j.id===id);
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)*1.3;
+const rate=(v,[a,b])=>{if(v===''||v==null||isNaN(+v))return'';v=+v;return v<a?'low':v>b?'high':'ok'};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+
+function seed(){
+  const C=[['Linda Harper','(612) 555-0141','412 Maple Ridge Dr',2.1,2.4,'Gate code 4417','Back deck, Jacuzzi J-335','Monthly',89,11,'Friendly dog in yard'],
+  ['Tom Alvarez','(612) 555-0178','88 Cedar Hollow Ln',3.4,1.6,'Side gate unlocked','Patio, Sundance Optima','Weekly',35,-1,''],
+  ['Priya Nair','(612) 555-0112','19 Lakeview Ct',5.2,1.2,'No gate','Under pergola, Hot Spring Grandee','Biweekly',59,9,'Bromine tub','Bromine'],
+  ['Greg & Dana Whitfield','(612) 555-0193','2301 Summit Ave',9.8,1.9,'Code 2301#','Lower patio, Bullfrog A7','Monthly',89,20,'Text before arriving'],
+  ['Marcus Bell','(612) 555-0125','77 Birch St',11.6,2.7,'Knock at front door','Side yard, Master Spas','One-time',149,0,'First visit, full clean'],
+  ['Sofia Kim','(612) 555-0156','940 Harbor Rd',12.8,4.4,'Gate latch sticks','Back deck, Jacuzzi J-475','Weekly',35,2,''],
+  ['Ellen Brooks','(612) 555-0167','15 Quarry Rd',12.1,6.9,'Code 1590','Sunroom, Caldera Utopia','Monthly',89,6,'Indoor tub, wipe shoes','Bromine'],
+  ['Ray Donnelly','(612) 555-0134','503 Orchard Way',10.4,8.6,'Open','Back patio, Cal Spas','Biweekly',59,13,''],
+  ['Hannah Moore','(612) 555-0186','61 Willow Bend',8.3,9.1,'Key in lockbox 0611','Deck, Hot Spring Jetsetter','One-time',149,0,'Pre-sale cleaning'],
+  ['Jorge Castillo','(612) 555-0149','1200 Ridgecrest Dr',6.1,8.4,'Code 1200','Back yard, Sundance Edison','Monthly',89,4,''],
+  ['Amy Chen','(612) 555-0102','33 Fox Run',4.2,9.0,'No gate','Patio, Bullfrog R8','Weekly',35,1,'Cover lifter is stiff'],
+  ['Bill Thompson','(612) 555-0171','718 Pine Hill Rd',1.8,7.7,'Gate code 7180','Gazebo, Jacuzzi J-245','Monthly',89,15,''],
+  ['Keisha Grant','(612) 555-0118','260 Meadow Ln',1.1,5.3,'Side gate','Deck, Hot Spring Highlife','Biweekly',59,8,''],
+  ['Nate Fischer','(612) 555-0160','45 Spring St',3.6,4.8,'Call on arrival','Patio, Coleman inflatable','One-time',149,0,'Green water reported'],
+  ['Olivia Reyes','(612) 555-0129','1609 Brookside Dr',5.4,6.3,'Code 1609','Back deck, Caldera Vanto','Monthly',89,24,''],
+  ['Sam Patel','(612) 555-0144','82 Elm Terrace',9.1,4.1,'Open','Patio, Master Spas Twilight','Weekly',35,5,''],
+  ['Carla Jensen','(612) 555-0197','390 Bayberry Ln',10.9,5.6,'Code 3900','Side patio, Sundance Cameo','Monthly',89,-3,'Prefers a call over text'],
+  ['Victor Lang','(612) 555-0153','7 Overlook Pt',13.3,8.8,'Gate code 0707','Upper deck, Jacuzzi J-385','Biweekly',59,10,''],
+  ['Diane Ortiz','(612) 555-0108','251 Valley Rd',6.7,3.0,'No gate','Patio, Hot Spring Prodigy','Monthly',89,18,''],
+  ['Peter Walsh','(612) 555-0136','1440 Hawthorne Ave',7.9,6.9,'Side gate','Back yard, Bullfrog STIL','One-time',149,0,''],
+  ['Grace Liu','(612) 555-0211','118 Aspen Ct',2.8,3.5,'No gate','Deck, Sundance Maxxus','Monthly',89,7,''],['Owen Park','(612) 555-0222','900 Lakeshore Dr',4.6,3.2,'Code 9000','Patio, Jacuzzi J-345','Weekly',35,3,''],
+  ['Rita Gomez','(612) 555-0233','56 Ridge Rd',11.2,1.2,'Side gate','Back yard, Cal Spas Escape','Biweekly',59,12,''],['Ben Adler','(612) 555-0244','310 Fern Way',12.9,7.6,'Open','Deck, Hot Spring Limelight','Monthly',89,16,''],
+  ['Lucy Moreno','(612) 555-0255','27 Hill St',8.8,2.2,'Code 2727','Patio, Bullfrog X8','One-time',149,0,'Tub has not been used in a year'],['Dan Osei','(612) 555-0266','444 Pine Ct',3.1,8.6,'Gate code 4440','Gazebo, Master Spas Legend','Monthly',89,21,''],
+  ['Mia Torres','(612) 555-0277','12 Creek Ln',5.9,9.3,'No gate','Deck, Caldera Cantabria','Weekly',35,4,''],['Paul Novak','(612) 555-0288','808 Summit Ave',10.1,3.4,'Knock first','Patio, Sundance Altamar','Biweekly',59,6,''],
+  ['Zoe Hart','(612) 555-0299','71 Mill Rd',0.9,1.5,'Code 7100','Back deck, Jacuzzi J-235','One-time',149,0,'Moving in, first service'],['Sean Kelly','(612) 555-0300','230 Oak Hollow',13.1,5.9,'Side gate','Patio, Hot Spring Vanguard','Monthly',89,9,'']];
+  S={biz:'Lakeside Spa Care',session:null,chems:[...CHEMS],work:[...WORK],
+    plans:[{id:'p1',name:'Weekly',price:35,cycle:'Weekly'},{id:'p2',name:'Biweekly',price:59,cycle:'Every 2 weeks'},{id:'p3',name:'Monthly',price:89,cycle:'Monthly'},{id:'p4',name:'One-time',price:149,cycle:'One-time'}],
+    techs:[{id:'t1',name:'Jake Romero',pin:'1111',color:'#1c74d4',tier:3},{id:'t2',name:'Maria Lopez',pin:'2222',color:'#2a9148',tier:2},{id:'t3',name:'Dev Patel',pin:'3333',color:'#c2185b',tier:2},{id:'t4',name:'Sam Okafor',pin:'4444',color:'#7c4dff',tier:1,trainer:'t1'},{id:'mgr',name:'Manager',color:'#d97706',isMgr:true}],
+    customers:C.map((a,i)=>({id:'c'+(i+1),name:a[0],phone:a[1],addr:a[2],x:a[3],y:a[4],gate:a[5],tub:a[6],plan:a[7],price:a[8],nextBill:a[7]==='One-time'?'':addDays(TODAY,a[9]),notes:a[10],san:a[11]||'Chlorine'})),
+    jobs:[],msgs:[]};
+  const plan={t1:[1,2,3,12,13,14],t2:[4,5,6,7,16,17],t3:[8,9,10,11,15],'':[18,19]};let n=1;
+  const TY={5:'Drain & clean',9:'Drain & clean',14:'Drain & clean',12:'Repair',18:'Winterize',19:'Repair'};
+  const DT={12:'Jet pump is making a grinding noise. Check the pump and bearings, quote a replacement if needed.',19:'Heater shows a FLO error and the customer has guests Saturday. Check flow, filter and pressure switch.',18:'Customer is away for the winter. Blow out lines, add antifreeze, lock the cover.',14:'Water is green. Drain, purge lines, scrub shell, refill and balance.'};
+  for(const[t,ids]of Object.entries(plan))for(const i of ids)S.jobs.push({id:'j'+n++,cid:'c'+i,tid:t||null,date:TODAY,status:'scheduled',order:99,type:TY[i]||'Regular maintenance',details:DT[i]||'',urgent:i===19});
+  S.techs.forEach(t=>optimize(t.id,TODAY));
+  // three days of finished work so the Completed tab has history; Sam trains with Jake, then Maria, then Jake
+  let sd=7;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  const pick=a=>a[Math.floor(rnd()*a.length)],r5=()=>{const x=rnd();return x<.95?'OK':x<.975?'High':x<.99?'Low':x<.995?'Very high':'Very low'};
+  const ISS=['Cover strap torn on one side.','Jet 4 is not putting out pressure.','Small crack in the skirt panel near the steps.','Heater took a long time to come up to temp.'];
+  const TIPS=['Keep the cover on between soaks to hold chemical levels steady.','Shower before soaking to keep lotions and oils out of the water.','Your filter is wearing out; we can bring a replacement next visit.',''];
+  const REG={t1:[1,2,3,12,13,14,11],t2:[4,5,6,7,16,17,8],t3:[8,9,10,11,15,18,19,20]},CREW={'-3':'t1','-2':'t2','-1':'t1'};
+  for(const off of [-3,-2,-1]){const date=addDays(TODAY,off),used=new Set(off===-1?[20]:[]);
+    if(off===-2)used.add(19);
+    for(const tid of ['t1','t2','t3']){const want=6+Math.floor(rnd()*2),ids=[];
+      for(const i of [...REG[tid],...Array.from({length:20},(_,k)=>k+1)]){if(ids.length>=want)break;if(!used.has(i)){ids.push(i);used.add(i)}}
+      ids.forEach((ci,k)=>{const type=rnd()<.75?'Regular maintenance':pick(['Repair','Drain & clean','Winterize']),dr=type==='Winterize';
+        const j={id:'j'+n++,cid:'c'+ci,tid,date,status:'scheduled',order:k,type,details:''};S.jobs.push(j);
+        const at=pd(date);at.setHours(8,40+k*58);const iss=rnd()<.1;
+        const r={ph:dr?'':r5(),phv:'',san:cById('c'+ci).san,sanr:dr?'':r5(),sanv:'',alk:dr?'':r5(),alkv:'',level:dr?'Drained':rnd()<.92?'OK':'Low',clean:pick(['Clean','Clean','Light debris, cleaned','Heavy debris, cleaned']),
+          filter:rnd()<.95?pick(['Deep cleaned','Deep cleaned','Replaced']):'Needs replacement',cover:pick(['Good','Good','Good','Worn']),chems:rnd()<.55?[{n:pick(CHEMS),a:pick(['1 oz','2 oz','3 oz','1 tbsp'])}]:[],
+          cnote:pick(TIPS),work:[...new Set([pick(WORK.slice(2)),pick(WORK.slice(2))])].concat(rnd()<.6?[WORK[0]]:[]),issue:iss,note:iss?pick(ISS):'',crewIds:CREW[off]===tid?['t4']:[]};
+        if(type==='Drain & clean'){const m=40+Math.floor(rnd()*20);r.fill={mins:m,start:+at-(m+10)*6e4,end:+at-10*6e4}}
+        finish(j,r,+at)})}
+    if(off===-2){const j={id:'j'+n++,cid:'c19',tid:'mgr',date,status:'scheduled',order:0,type:'Repair',details:'Heater not firing.',urgent:true};S.jobs.push(j);const at=pd(date);at.setHours(16,20);
+      finish(j,{ph:'OK',phv:'',san:'Chlorine',sanr:'OK',sanv:'',alk:'OK',alkv:'',level:'OK',clean:'Clean',filter:'Deep cleaned',cover:'Good',chems:[],cnote:'Replaced the heater pressure switch; it should hold temperature now.',issue:false,note:'',crewIds:[]},+at)}}
+  // a week of scheduled work ahead; two days out is a deliberately messy busy day to try Re-optimize all on
+  const FDT={'Repair':['Customer reports a jet that stopped working. Bring a jet insert kit.','Topside panel shows an error intermittently. Check wiring and sensor.'],'Winterize':['Customer leaving for the season. Blow out lines, add antifreeze, lock the cover.'],'Drain & clean':['Quarterly drain. Purge lines, scrub shell, refill and balance.']};
+  for(const off of [1,3,4,5,6,7]){const date=addDays(TODAY,off),used=new Set();
+    for(const tid of ['t1','t2','t3']){const want=5+Math.floor(rnd()*3),ids=[];
+      for(const i of [...REG[tid],...Array.from({length:30},(_,k)=>k+1)]){if(ids.length>=want)break;if(!used.has(i)){ids.push(i);used.add(i)}}
+      for(const ci of ids){const type=rnd()<.75?'Regular maintenance':pick(['Repair','Drain & clean','Winterize']);
+        S.jobs.push({id:'j'+n++,cid:'c'+ci,tid,date,status:'scheduled',order:99,type,details:FDT[type]?pick(FDT[type]):''})}
+      optimize(tid,date)}
+    if(off===1){const left=Array.from({length:30},(_,k)=>k+1).find(i=>!used.has(i));if(left)S.jobs.push({id:'j'+n++,cid:'c'+left,tid:null,date,status:'scheduled',order:99,type:'Repair',details:'New call: tub not heating. Needs someone assigned.'})}}
+  {const date=addDays(TODAY,2),ids=Array.from({length:30},(_,k)=>k+1);for(let i=ids.length-1;i>0;i--){const r=Math.floor(rnd()*(i+1));[ids[i],ids[r]]=[ids[r],ids[i]]}
+    const DR=new Set([ids[0],ids[3],ids[6],ids[9]]);// all four drains land on Jake
+    ids.forEach((ci,k)=>{const tid=k>=27?null:['t1','t2','t3'][k%3],type=DR.has(ci)?'Drain & clean':rnd()<.85?'Regular maintenance':pick(['Repair','Winterize']);
+      S.jobs.push({id:'j'+n++,cid:'c'+ci,tid,date,status:'scheduled',order:99,type,details:k>=27?'New call from this morning. Needs someone assigned.':FDT[type]?pick(FDT[type]):''})});
+    ['t1','t2','t3'].forEach(t=>optimize(t,date))}
+  const LOG={c14:['Manager',-2,'Customer says the water turned green after a party last weekend. Wants to go monthly if this clean goes well.'],c1:['Jake Romero',-3,'Dog slips out if the side gate is left open. Latch it behind you.'],
+    c19:['Manager',-2,'Heater pressure switch replaced on the emergency call. Check it is holding temperature.'],c12:['Maria Lopez',-2,'Jet pump was loud on the last visit, customer is aware a repair may be needed.'],c7:['Dev Patel',-1,'Indoor tub: put down the floor mat, customer is particular about the hardwood.']};
+  for(const[cid,[by,off,text]]of Object.entries(LOG)){const at=pd(addDays(TODAY,off));at.setHours(17,5);cById(cid).log=[{at:+at,by,text}]}
+  const y=pd(addDays(TODAY,-1));y.setHours(14,15);
+  const old={id:'j'+n++,cid:'c20',tid:'t3',date:addDays(TODAY,-1),status:'scheduled',order:7,type:'Regular maintenance',details:''};S.jobs.push(old);
+  finish(old,{ph:'High',phv:'8.1',san:'Chlorine',sanr:'Very low',sanv:'0.5',alk:'High',alkv:'140',level:'Low',clean:'Heavy debris, cleaned',filter:'Needs replacement',cover:'Worn',chems:[{n:'pH Down',a:'3 oz'},{n:'Chlorine granules',a:'2 tbsp'}],cnote:'Your filter is cracked and should be replaced soon. We can bring a new one on the next visit.',issue:true,note:'Filter cartridge is cracked at the end cap and the water was cloudy. Bring a new filter (Unicel C-8473) next visit.'},+y);
+  const r=route('t1',TODAY);const t0=new Date();
+  t0.setHours(8,30,0,0);finish(r.js[0],{ph:'OK',phv:'7.4',san:'Chlorine',sanr:'OK',sanv:'2',alk:'OK',alkv:'100',level:'OK',clean:'Clean',filter:'Deep cleaned',cover:'Good',chems:[],cnote:'',issue:false,note:''},+t0);
+  t0.setHours(9,25,0,0);finish(r.js[1],{ph:'High',phv:'7.9',san:'Chlorine',sanr:'OK',sanv:'1.5',alk:'OK',alkv:'90',level:'OK',clean:'Light debris, cleaned',filter:'Deep cleaned',cover:'Good',chems:[{n:'pH Down',a:'1 oz'}],cnote:'Keep the cover on between soaks; it helps hold your chemical levels steady.',issue:false,note:''},+t0);
+  // payment status: a few paid early, two overdue, one-time jobs mostly open
+  const PAID={c3:['Card',-1],c6:['Venmo',-2],c10:['Check',-3],c11:['Card',-1],c16:['Cash',-2],c20:['Check',-1],c12:['Card',-4],c15:['Zelle',-3],c19:['Card',-5]};
+  const BY=['Card','Check','Venmo','Cash','Zelle'];
+  S.customers.forEach((c,i)=>{c.payBy=BY[i%BY.length];c.pays=[];c.paid=false;const p=PAID[c.id];
+    if(p){const at=pd(addDays(TODAY,p[1]));at.setHours(10,0);c.paid=true;c.payBy=p[0];c.pays.push({at:+at,amt:+c.price,method:p[0],due:dueOf(c)})}});
+  {const at=pd(addDays(TODAY,-2));at.setHours(16,40);cById('c2').reminded=+at}
+  // older problem reports already handled, so the follow-up list looks lived-in
+  {const PARTS=['Filter cartridge','Cover strap kit','Jet insert','Heater element'];let k=0;
+  for(const j of S.jobs.filter(j=>j.status==='done'&&j.date<addDays(TODAY,-1)&&repCat(j)!=='ok').sort((a,b)=>a.doneAt-b.doneAt)){const s=['done','done','ordered','declined','done',null][k%6],at=j.doneAt+864e5;
+    if(s)j.fu={s,at,by:'Manager',...(s==='ordered'?{part:PARTS[k%4]+' for '+tubModel(cOf(j)),ord:'SpaDepot #'+(55100+k)}:{})};if(s==='done'&&k%3===0)j.arch=at;k++}}
+  save();
+}
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.jobs)return v}catch(e){}return null}
+
+function optimize(tid,d){
+  const js=S.jobs.filter(j=>j.tid===tid&&j.date===d);
+  const done=js.filter(j=>j.status==='done').sort((a,b)=>a.order-b.order);
+  let cur=done.length?cOf(done[done.length-1]):SHOP;
+  const nn=l=>{const o=[];l=[...l];while(l.length){l.sort((a,b)=>dist(cur,cOf(a))-dist(cur,cOf(b)));const nx=l.shift();o.push(nx);cur=cOf(nx)}return o};
+  const open=js.filter(j=>j.status!=='done'),urg=nn(open.filter(j=>j.urgent)),start=cur,seq=nn(open.filter(j=>!j.urgent));
+  let better=true,guard=0;
+  while(better&&guard++<50){better=false;
+    for(let i=0;i<seq.length-1;i++)for(let k=i+1;k<seq.length;k++){
+      const p=[start,...seq.map(cOf)];const a=p[i],b=p[i+1],c=p[k+1],e=p[k+2],de=(x,y)=>y?dist(x,y):0;
+      if(dist(a,c)+de(b,e)<dist(a,b)+de(c,e)-1e-9){seq.splice(i,k-i+1,...seq.slice(i,k+1).reverse());better=true}}}
+  [...done,...urg,...seq].forEach((j,i)=>j.order=i);
+}
+function route(tid,d){
+  const dn=j=>j.status==='done',js=S.jobs.filter(j=>j.tid===tid&&j.date===d).sort((a,b)=>dn(b)-dn(a)||(dn(a)?(a.doneAt||0)-(b.doneAt||0):a.order-b.order));
+  let cur=SHOP,t=8*60,mi=0;const eta=[];
+  for(const j of js){const c=cOf(j),m=dist(cur,c);mi+=m;t+=m*2;eta.push(t);t+=40;cur=c}
+  return{js,mi,eta,end:t};
+}
+// one numbering everywhere: open stops 1,2,3 in driving order, finished stops show a check and sit at the bottom of lists
+const stopNo=(r,j)=>j.status==='done'?'✓':String(r.js.filter(x=>x.status!=='done').indexOf(j)+1);
+const listOrder=r=>[...r.js.filter(j=>j.status!=='done'),...r.js.filter(j=>j.status==='done')];
+// Re-optimize all: split the open jobs into areas (pie slices around the shop), one per tech,
+// put each tech's stops in the shortest order, then spread Drain & clean jobs across techs.
+// Done, started and filling jobs stay put, and the manager's own route is never touched.
+const isDrain=j=>j.type==='Drain & clean';
+function rebalance(d){
+  const ts=crew().filter(t=>!t.isMgr),k=ts.length;if(k<2)return null;
+  const ids=new Set(ts.map(t=>t.id)),all=S.jobs.filter(j=>j.date===d&&ids.has(j.tid));
+  const mv=all.filter(j=>j.status!=='done'&&!j.arrived&&!filling(j)),M=mv.length;if(!M)return null;
+  const orig=new Map(mv.map(j=>[j.id,j.tid])),fixed=t=>all.filter(j=>j.tid===t.id&&!mv.includes(j));
+  const miles=()=>ts.reduce((s,t)=>s+route(t.id,d).mi,0),opt=()=>ts.forEach(t=>optimize(t.id,d));
+  const set=a=>{mv.forEach((j,i)=>j.tid=a[i]);opt()},snap=()=>mv.map(j=>j.tid);
+  // how many open jobs each tech should get so everyone ends with about the same number
+  const N=all.length,F=ts.map(t=>fixed(t).length),tgt=ts.map((t,i)=>Math.max(0,N/k-F[i]));
+  const sum=tgt.reduce((a,b)=>a+b,0),T=tgt.map(x=>x*M/(sum||1)),size=T.map(Math.floor);let left=M-size.reduce((a,b)=>a+b,0);
+  T.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(left-->0)size[i]++});
+  // jobs in clockwise order around the shop; the same house stays together
+  const ang=j=>{const c=cOf(j);return Math.atan2(c.y-SHOP.y,c.x-SHOP.x)};
+  const order=mv.map((j,i)=>i).sort((a,b)=>ang(mv[a])-ang(mv[b])||mv[a].cid.localeCompare(mv[b].cid));
+  const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));
+  const cur=snap(),curMi=(set(cur),miles());let best=null,bestMi=1e9;
+  for(let r=0;r<M;r++)for(const P of perms(ts.map((t,i)=>i))){const a=new Array(M);let p=0;
+    for(const ti of P)for(let c=0;c<size[ti];c++)a[order[(r+p++)%M]]=ts[ti].id;
+    set(a);const m=miles()+.3*a.filter((x,i)=>x!==cur[i]).length;if(m<bestMi-1e-6){bestMi=m;best=a}}
+  set(best);
+  // tidy the area edges: move a job to a neighbour if it shortens driving and keeps counts within one
+  const cnt=t=>all.filter(j=>j.tid===t).length,lo=Math.floor(N/k),hi=Math.ceil(N/k);
+  for(let pass=0,imp=true;imp&&pass<10;pass++){imp=false;
+    for(const j of mv){const from=j.tid,m0=miles();let bt=null,bm=m0-.05;
+      for(const t of ts){if(t.id===from||cnt(from)-1<lo||cnt(t.id)+1>hi)continue;j.tid=t.id;optimize(t.id,d);optimize(from,d);const m=miles();if(m<bm){bm=m;bt=t.id}j.tid=from;optimize(t.id,d);optimize(from,d)}
+      if(bt){j.tid=bt;optimize(bt,d);optimize(from,d);imp=true}}}
+  // spread Drain & clean jobs: swap a drain for a nearby regular job until no tech has 2+ more than another
+  const dr=t=>all.filter(j=>j.tid===t.id&&isDrain(j)).length;
+  for(let g=0;g<20;g++){const s=[...ts].sort((a,b)=>dr(b)-dr(a)),A=s[0],B=s[s.length-1];if(dr(A)-dr(B)<2)break;
+    let pick=null,pm=1e9;
+    for(const x of mv.filter(j=>j.tid===A.id&&isDrain(j)))for(const y of mv.filter(j=>j.tid===B.id&&!isDrain(j))){x.tid=B.id;y.tid=A.id;opt();const m=miles();if(m<pm){pm=m;pick=[x,y]}x.tid=A.id;y.tid=B.id}
+    if(!pick){const x=mv.find(j=>j.tid===A.id&&isDrain(j));if(!x)break;x.tid=B.id}else{pick[0].tid=B.id;pick[1].tid=A.id}opt()}
+  const newMi=miles();
+  return{moved:mv.filter(j=>j.tid!==orig.get(j.id)).length,from:curMi,to:newMi,drains:ts.map(t=>[t,dr(t)]),counts:ts.map(t=>[t,cnt(t.id)])};
+}
+function autoAssign(j){
+  const c=cOf(j);let best=null,bs=1e9;
+  for(const t of crew()){if(t.isMgr)continue;const js=S.jobs.filter(x=>x.tid===t.id&&x.date===j.date&&x!==j);
+    const s=Math.min(dist(SHOP,c)*.6,...js.map(x=>dist(cOf(x),c)))+js.length*.35;if(s<bs){bs=s;best=t}}
+  if(!best)return false;j.tid=best.id;return true;
+}
+const flags=r=>{const f=[],add=(l,k,v)=>{if(r[k]&&r[k]!=='OK')f.push(`${l} ${r[k].toLowerCase()}${r[v]?' ('+r[v]+')':''}`)};
+  add('pH','ph','phv');add(r.san||'Chlorine','sanr','sanv');add('Alkalinity','alk','alkv');
+  if(r.level&&!['OK','Drained'].includes(r.level))f.push('Water level '+r.level.toLowerCase());if(r.filter==='Needs replacement')f.push('Filter needs replacement');
+  if(r.cover==='Damaged')f.push('Cover damaged');if(r.clean==='Needs drain & refill')f.push('Needs drain & refill');return f};
+const CYCLES=['Weekly','Every 2 weeks','Monthly','Quarterly','Yearly','One-time'];
+const planOf=c=>S.plans.find(p=>p.name===c.plan);const isOnce=c=>(planOf(c)?.cycle||c.plan)==='One-time';
+const billLine=c=>isOnce(c)?`This was a one-time service ($${c.price})${c.paid?', paid in full. Thank you!':'.'} Let us know if you'd like to set up regular service.`:`Your ${c.plan} plan ($${c.price}) renews on ${fmtDate(c.nextBill)}${c.paid?', and your payment for it is already in. Thank you!':'.'}`;
+const PAYBY=['Card','Cash','Check','Venmo','Zelle','Other'];
+const nextCycle=(d,cy)=>{const t=pd(d);if(cy==='Weekly')t.setDate(t.getDate()+7);else if(cy==='Every 2 weeks')t.setDate(t.getDate()+14);else{const add=cy==='Quarterly'?3:cy==='Yearly'?12:1,day=t.getDate();t.setDate(1);t.setMonth(t.getMonth()+add);t.setDate(Math.min(day,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()))}return ymd(t)};
+// what the customer owes for: the renewal date on a plan, or the service date for a one-time job
+const dueOf=c=>{if(!isOnce(c))return c.nextBill||'';const ds=S.jobs.filter(j=>j.cid===c.id),up=ds.filter(j=>j.status!=='done'&&j.date>=TODAY).map(j=>j.date).sort()[0];return up||ds.filter(j=>j.status==='done').map(j=>j.date).sort().pop()||''};
+const daysTo=d=>Math.round((pd(d)-pd(TODAY))/864e5);
+// once a paid renewal date has passed, the next billing period starts unpaid
+const rollBills=()=>{for(const c of S.customers){if(!('paid' in c)){c.paid=false;c.pays=[]}if(c.paid&&isOnce(c)){const lp=(c.pays||[]).slice(-1)[0];if(lp&&lp.due&&dueOf(c)>lp.due){c.paid=false;c.reminded=null}}if(c.paid&&!isOnce(c)&&c.nextBill&&c.nextBill<TODAY){c.nextBill=nextCycle(c.nextBill,planOf(c)?.cycle||c.plan);c.paid=false;c.reminded=null}}};
+const payMark=c=>dueOf(c)?(c.paid?'<span class="pm ok sm" role="img" aria-label="Paid" title="Paid">✓</span>':'<span class="pm no sm" role="img" aria-label="Unpaid" title="Unpaid">✗</span>'):'';
+const amtOf=c=>+c.price||0;
+function remindText(c){
+  const d=dueOf(c),n=daysTo(d),first=c.name.split(/[ &]/)[0],p=[`Hi ${first}, this is ${S.biz}.`];
+  if(isOnce(c))p.push(n>0?`Just a reminder that the $${amtOf(c)} for your hot tub service on ${fmtDate(d)} will be due that day.`:`Just a friendly reminder that the $${amtOf(c)} for your hot tub service on ${fmtDate(d)} is still open.`);
+  else p.push(`Just a friendly reminder that your ${c.plan} plan payment of $${amtOf(c)} ${n<0?'was due on':n===0?'is due today,':'is due on'} ${fmtDate(d)}.`);
+  p.push(S.payLink?`You can pay here: ${S.payLink}`:`We accept card, cash, check, Venmo and Zelle.`);
+  p.push(n<0?'If you have already paid, thank you, and please ignore this message.':'Thank you for choosing us!');return p.join(' ')}
+const copyText=(t,b,done)=>{const ok=()=>{if(b)b.textContent='Copied';done&&done()},fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand('copy')}catch(e){}ta.remove();r?ok():b&&(b.textContent='Press and hold the message to copy')};
+  try{navigator.clipboard.writeText(t).then(ok,fb)}catch(e){fb()}};
+const msgCard=(x,i)=>`<div class="msg"><div class="meta"><span class="tag ${x.kind==='Manager alert'?'coral':'aq'}">${x.kind}</span> ${x.kind==='Manager alert'?'In the app':'For '+esc(x.to)+' · '+esc(x.phone)} · ${new Date(x.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}${x.copied?' <span class="tag ok">Copied</span>':''}</div><div class="sms">${esc(x.body)}</div>
+  ${x.kind==='Manager alert'?'':`<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="copymsg" data-i="${i}">Copy message</button><button type="button" class="btn ghost sm" data-act="copyphone" data-i="${i}">Copy number</button></div>`}</div>`;
+function smsText(j,r,at){
+  const c=cOf(j),t=tech(j.tid),first=c.name.split(/[ &]/)[0],san=r.san||'Chlorine';
+  const p=[`Hi ${first}, this is ${S.biz}. ${t&&!t.isMgr?t.name.split(' ')[0]:'We'} finished your ${TYPEPH[j.type||'Regular maintenance']} at ${c.addr} at ${clockT(at)}.`];
+  const rd=[['pH','ph','phv'],[san.toLowerCase(),'sanr','sanv'],['alkalinity','alk','alkv']].filter(x=>r[x[1]]).map(([l,k,v])=>`${l} ${r[k]==='OK'?'good':r[k].toLowerCase()}${r[v]?' ('+r[v]+')':''}`);
+  if(rd.length)p.push('Water test: '+rd.join(', ')+'.');
+  const b=[];if(r.level)b.push('water level '+(r.level==='OK'?'good':r.level.toLowerCase()));if(r.clean)b.push('cleanliness: '+r.clean.toLowerCase());
+  if(r.filter)b.push('filter '+r.filter.toLowerCase());if(r.cover)b.push('cover '+r.cover.toLowerCase());if(b.length)p.push(cap(b.join(', '))+'.');
+  const ch=(r.chems||[]).filter(x=>x.n);if(ch.length)p.push('Added: '+ch.map(x=>x.a?`${x.n} (${x.a})`:x.n).join(', ')+'.');
+  if(r.work&&r.work.length)p.push('Done today: '+r.work.map(endP).join(' '));
+  if(r.fill)p.push(`Your tub was refilled (${r.fill.mins} min fill).`);
+  if(r.cnote)p.push('From your tech: '+endP(r.cnote));
+  p.push(billLine(c));return p.join(' ');
+}
+function finish(j,r,at){
+  for(const o of S.jobs)if(o.fu&&o.fu.s==='scheduled'&&o.fu.jid===j.id)o.fu={...o.fu,s:'done',at,auto:true};
+  r.chems=(r.chems||[]).filter(x=>x.n);if(!r.crewIds)r.crewIds=traineesOf(j.tid).map(x=>x.id);j.report=r;j.status='done';j.doneAt=at;j.arrived=true;
+  const c=cOf(j),t=tech(j.tid),f=flags(r);
+  S.msgs.push({at,to:c.name,phone:c.phone,kind:'Customer message',body:smsText(j,r,at),jid:j.id});
+  S.msgs.push({at,to:'Manager',phone:'',kind:'Manager alert',body:`${t.name}${crewNames(r).length?' (with trainee '+crewNames(r).join(', ')+')':''} completed ${j.type||'Regular maintenance'} for ${c.name}, ${c.addr}. Hot tub: ${tubModel(c)}. `+(f.length?'Out of range: '+f.join('; ')+'. ':'All readings in range. ')+(r.issue?'Issue reported: '+r.note:'No issues reported.')+(r.tnote?' Trainee notes: '+r.tnote:'')});
+}
+const gmaps=(js,here)=>{const a=s=>s+', '+TOWN,st=js.map(j=>a(cOf(j).addr));const q=new URLSearchParams({api:'1',travelmode:'driving'});if(!here)q.set('origin',a(SHOP.addr));q.set('destination',st.length?st[st.length-1]:a(SHOP.addr));if(st.length>1)q.set('waypoints',st.slice(0,-1).join('|'));return 'https://www.google.com/maps/dir/?'+q};
+const gmap1=c=>'https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:c.addr+', '+TOWN});
+function gcal(j,eta){
+  const c=cOf(j),t=j.tid?tech(j.tid):null,d=j.date.replace(/-/g,''),hm=m=>{m=Math.round(m);return pad(Math.floor(m/60))+pad(m%60)+'00'};const s=eta??540;
+  return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:(j.urgent?'EMERGENCY ':'')+(j.type||'Hot tub service')+': '+c.name,dates:`${d}T${hm(s)}/${d}T${hm(s+40)}`,location:c.addr+', '+TOWN,
+    details:`Job: ${j.type||'Regular maintenance'}${j.details?'\n'+j.details:''}\nTech: ${t?t.name:'Unassigned'}\nPlan: ${c.plan}\nPhone: ${c.phone}\nAccess: ${c.gate}\nTub: ${c.tub}\nNotes: ${c.notes}`});
+}
+
+function mapSVG(routes,un=[]){
+  const X=v=>(v*10).toFixed(1);let s=`<svg viewBox="0 0 140 100" role="img" aria-label="Route map" font-family="Outfit,sans-serif">`;
+  s+=`<rect width="140" height="100" fill="var(--map)"/><path d="M28 54c6-6 18-7 24-2s3 14-6 16-24 0-22-6 0-5 4-8z" fill="var(--lake)"/><g stroke="var(--street)" stroke-width="1.8" fill="none">`;
+  for(const x of [16,38,62,86,110,130])s+=`<path d="M${x} 0V100"/>`;for(const y of [14,36,64,86])s+=`<path d="M0 ${y}H140"/>`;
+  s+=`<path d="M0 100L60 40L140 20"/></g>`;
+  for(const r of routes){if(!r.js.length)continue;const pts=[SHOP,...r.js.map(cOf)];
+    s+=`<polyline points="${pts.map(p=>X(p.x)+','+X(p.y)).join(' ')}" fill="none" stroke="${r.t.color}" stroke-width="1.4" stroke-linejoin="round" opacity=".85"/>`;}
+  // one marker per house per tech; two stops at the same house show both numbers, and different techs at one house sit side by side
+  const spots={};for(const r of routes)r.js.forEach((j,i)=>{const g0=spots[j.cid]=spots[j.cid]||[];let g=g0.find(x=>x.t===r.t);if(!g)g0.push(g={t:r.t,n:[],dn:true});g.n.push(stopNo(r,j));if(j.status!=='done')g.dn=false});
+  for(const[cid,gs]of Object.entries(spots)){const c=cById(cid);gs.forEach((g,m)=>{const cx=c.x*10+(m-(gs.length-1)/2)*8,l=g.n.join(','),big=l.length>2,fs=l.length>4?2.4:big?2.9:3.8;
+    s+=`<${big?`rect x="${(cx-5.4).toFixed(1)}" y="${(c.y*10-3.7).toFixed(1)}" width="10.8" height="7.4" rx="3.7"`:`circle cx="${cx.toFixed(1)}" cy="${X(c.y)}" r="3.7"`} fill="${g.dn?'#8aa0a4':g.t.color}" stroke="var(--map)" stroke-width=".9"/><text x="${cx.toFixed(1)}" y="${(c.y*10+fs*.36).toFixed(1)}" font-size="${fs}" font-weight="700" fill="#fff" text-anchor="middle">${l}</text>`})}
+  for(const j of un){const c=cOf(j);s+=`<circle cx="${X(c.x)}" cy="${X(c.y)}" r="3.4" fill="var(--map)" stroke="var(--coral)" stroke-width="1.2" stroke-dasharray="1.6 1"/><text x="${X(c.x)}" y="${(c.y*10+1.3).toFixed(1)}" font-size="3.6" font-weight="700" fill="var(--coral)" text-anchor="middle">?</text>`}
+  s+=`<rect x="${X(SHOP.x)-3.2}" y="${X(SHOP.y)-3.2}" width="6.4" height="6.4" rx="1.2" fill="var(--deep)" stroke="#fff" stroke-width=".8"/><text x="${X(SHOP.x)}" y="${X(SHOP.y)+8}" font-size="3.4" font-weight="700" fill="var(--ink)" text-anchor="middle">Shop</text></svg>`;
+  return s;
+}
+const logo=`<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="3" y="11" width="22" height="12" rx="4" fill="#22b8c6"/><path d="M3 15c3-2 5 2 8 0s5 2 8 0 4 2 6 0" stroke="#0b4f5c" stroke-width="1.6" fill="none"/><path d="M9 4c-1 2 1 3 0 5M14 3c-1 2 1 3 0 5M19 4c-1 2 1 3 0 5" stroke="#bfeff4" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>`;
+
+function render(){
+  const app=$('#app');
+  if(S.customers)rollBills();
+  if(U.stop){const sj=jobById(U.stop);if(!sj||!sj.tid)U.stop=null}
+  if(!S.session){app.innerHTML=loginHTML()+footHTML();drawQR();return}
+  const m=S.session.role==='mgr',me=m?'Manager':tech(S.session.tid).name;
+  const tabs=[['board','Board'],['myroute','My route'],['completed','Completed'],['customers','Customers'],['billing','Billing'],['reports','Reports'],['texts','Messages'],['settings','Settings']];
+  app.innerHTML=`<header class="bar"><div class="brand">${logo}Spa Route</div>${m?`<nav>${tabs.map(([k,l])=>`<button data-act="tab" data-t="${k}" aria-current="${U.tab===k}">${l}</button>`).join('')}</nav>`:'<nav></nav>'}
+  <span class="who">${esc(me)}</span><button class="linkbtn" data-act="logout">Sign out</button></header>
+  ${!m||U.tab==='myroute'?fillBar():''}${m?({board:boardHTML,myroute:techHTML,completed:statsHTML,customers:custHTML,billing:billHTML,reports:repsHTML,texts:textsHTML,settings:setHTML})[U.tab]():techHTML()}${footHTML()}`;tick();drawQR();
+  U.flash='';U.ok=false;if(U.stop)updCk();
+}
+function loginHTML(){
+  const rs=crew().map(t=>({t,...route(t.id,TODAY)}));
+  return `<header class="bar"><div class="brand">${logo}Spa Route</div></header><section class="band"><div class="login">
+  <form data-form="login"><h1>Sign in</h1><p class="mut">Hot tub service routes, water-test checklists and customer messages for ${esc(S.biz)}.</p>
+  <div class="pick"><label><input type="radio" name="who" value="mgr" checked> <b>Manager</b><span class="mut small">customers, scheduling, reports</span></label>
+  ${staff().map(t=>`<label><input type="radio" name="who" value="${t.id}"> <span class="dot" style="--c:${t.color}"></span><b>${esc(t.name)}</b><span class="mut small">${esc(tierName(t))}${t.trainer?', training with '+esc(tech(t.trainer).name):''}</span></label>`).join('')}</div>
+  <label>4-digit PIN<input name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+  <p class="err" id="lgErr"></p><button class="btn big">Sign in</button>
+  <p class="small">Demo Logins: Manager 1234, ${staff().map(t=>esc(t.name.split(' ')[0])+' '+esc(t.pin)).join(', ')}.</p></form>
+  <div><div class="map">${mapSVG(rs)}</div><p class="small">Today's routes for all three techs. Sample customers and jobs, reset any time at the bottom of the page.</p></div></div></section>`;
+}
+const footHTML=()=>`<footer class="band foot"><div class="in">${U.phone?`<div class="panel phone"><div id="qr" aria-label="QR code for the app link"></div><div><h3>Test it on a phone</h3>
+  <ol><li>Point the phone's camera at this code, or open <a href="${APP_URL}" target="_blank" rel="noopener">${APP_URL.replace('https://','')}</a>.</li>
+  <li>Sign in as a tech, for example Jake with PIN 1111, and run a stop from start to finish.</li>
+  <li>To open it like an app: iPhone Safari, Share then Add to Home Screen. Android Chrome, the ⋮ menu then Add to Home screen.</li></ol>
+  <p class="small">Each phone keeps its own copy of the data in this interactive demo, so jobs done on the phone won't show on the computer. Keep the screen on during a fill so the alarm can sound.</p>
+  <button class="btn sm" data-act="copylink">Copy link</button></div></div>`:''}
+  <div class="row" style="justify-content:space-between"><span>Interactive Demo: data is saved in this browser only. Customer messages are copied and pasted into your own texting app; calendar and map buttons open real Google Calendar and Google Maps links.</span>
+  <button class="btn sm" data-act="phone">${U.phone?'Hide phone instructions':'Test on your phone'}</button>
+<button class="btn ghost sm" data-act="reset">${U.reset?'Click again to erase and reload sample data':'Reset demo data'}</button></div></div></footer>`;
+const drawQR=()=>{const el=$('#qr');if(!el)return;if(window.QRCode){try{new QRCode(el,{text:APP_URL,width:168,height:168,colorDark:'#0b4f5c',colorLight:'#ffffff'})}catch(e){}}else el.textContent='Scan code unavailable here. Use the link instead.'};
+const typeTags=j=>`<span class="tag ${j.type&&j.type!=='Regular maintenance'?'aq':''}">${esc(j.type||'Regular maintenance')}</span>${j.urgent?' <span class="tag coral">Emergency</span>':''}${filling(j)?' <span class="tag aq">Filling</span>':''}`;
+const fillBar=()=>S.jobs.filter(j=>j.tid===me()&&filling(j)).map(j=>`<div class="fillbar ${j.fill.ring?'ring':''}" id="fb-${j.id}"><span>${j.fill.ring?'<b>Alarm:</b> tub':'<b>Filling</b>'} at ${esc(cOf(j).addr)}: <span data-fill="${j.id}"></span></span>
+  <span class="row"><button class="btn sm" style="background:#fff" data-act="open" data-id="${j.id}">Go to this stop</button><button class="btn ghost sm" data-act="stopalarm" data-id="${j.id}" ${j.fill.ring?'':'hidden'} data-alarm="${j.id}">Silence alarm</button></span></div>`).join('');
+function nearbyHTML(j){
+  const c=cOf(j),left=(j.fill.start+j.fill.mins*6e4-Date.now())/6e4;
+  const os=S.jobs.filter(o=>o.tid===j.tid&&o.date===j.date&&o!==j&&o.status!=='done'&&!filling(o)).map(o=>{const d=dist(c,cOf(o))*2;return{o,d,need:d*2+40}}).sort((a,b)=>a.need-b.need).slice(0,4);
+  return `<div class="q"><div class="lab">Nearby stops you can do during the fill</div><p class="small" style="margin:2px 0 0">About ${Math.max(0,Math.round(left))} min of fill left. Each estimate counts the drive there and back plus about 40 min of service.</p>
+  ${os.length?`<ul class="jobs">${os.map(x=>`<li class="job" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(cOf(x.o).name)}</b><span class="small">${esc(cOf(x.o).addr)} · ${Math.round(x.d)} min drive · ${esc(x.o.type||'Regular maintenance')}</span>
+  <div>${x.need<=left?'<span class="tag ok">Fits in the fill window</span>':`<span class="tag">Needs ~${Math.round(x.need)} min</span>`}</div></div><div class="acts"><button type="button" class="btn sm" data-act="open" data-id="${x.o.id}">Go to this stop</button></div></li>`).join('')}</ul>`:'<p class="mut">No other open stops today.</p>'}</div>`;
+}
+function statsHTML(){
+  const P=U.per||'week',e0=U.sdate||TODAY;let s,e;
+  if(P==='day')s=e=e0;else if(P==='week'){s=addDays(e0,-6);e=e0}else if(P==='biweek'){s=addDays(e0,-13);e=e0}
+  else{const d=pd(e0);s=ymd(new Date(d.getFullYear(),d.getMonth(),1));e=ymd(new Date(d.getFullYear(),d.getMonth()+1,0))}
+  const days=[];for(let d=s;d<=e;d=addDays(d,1))days.push(d);
+  const done=S.jobs.filter(j=>j.status==='done'&&j.date>=s&&j.date<=e),C={};
+  const get=id=>C[id]||(C[id]={total:0,lead:0,tr:0,day:{},type:{},w:{}});
+  for(const j of done)for(const[id,isT]of [[j.tid,0],...(j.report.crewIds||[]).map(x=>[x,1])]){const c=get(id),ty=j.type||'Regular maintenance';
+    c.total++;isT?c.tr++:c.lead++;c.day[j.date]=(c.day[j.date]||0)+1;c.type[ty]=(c.type[ty]||0)+1;if(isT)c.w[j.tid]=(c.w[j.tid]||0)+1}
+  const ppl=S.techs.filter(t=>C[t.id]||(!t.removed&&!t.isMgr)).sort((a,b)=>(C[b.id]?.total||0)-(C[a.id]?.total||0));
+  const cv=t=>C[t.id]||{total:0,lead:0,tr:0,day:{},type:{},w:{}},max=Math.max(1,...ppl.map(t=>cv(t).total));
+  const nm=t=>t.isMgr?'Manager':t.name,tierTxt=t=>t.isMgr?'Manager':tierName(t)+(t.removed?', removed':'');
+  const label=P==='day'?fmtDate(s):P==='month'?pd(s).toLocaleDateString(undefined,{month:'long',year:'numeric'}):`${fmtDate(s)} to ${fmtDate(e)}`;
+  const wd=new Set(done.map(j=>j.date)).size,iss=done.filter(j=>j.report.issue||flags(j.report).length).length;
+  const maxDay=Math.max(1,...ppl.flatMap(t=>days.map(d=>cv(t).day[d]||0)));
+  const sd=d=>pd(d).toLocaleDateString(undefined,days.length>14?{day:'numeric'}:{weekday:'short',day:'numeric'});
+  const per=[['day','Daily'],['week','Weekly'],['biweek','Biweekly'],['month','Monthly']];
+  return `<section class="band top"><div class="in"><div class="toprow"><h1>Jobs completed</h1>
+  <div class="per" role="group" aria-label="Period">${per.map(([k,l])=>`<button data-act="per" data-p="${k}" aria-pressed="${P===k}">${l}</button>`).join('')}</div></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="snav" data-n="-1">Previous</button><input type="date" data-ch="sdate" value="${e0}" aria-label="Period date"><button class="btn ghost sm" data-act="snav" data-n="1">Next</button><b>${label}</b></div>
+  <div class="stats">${stat(done.length,'jobs completed')}${stat(wd?(done.length/wd).toFixed(1):0,'jobs per working day')}${stat(done.filter(j=>(j.report.crewIds||[]).length).length,'done with a trainee along')}${stat(iss,'with issues or out-of-range readings',1)}</div></div></section>
+  <section class="band"><div class="in"><div class="panel"><h3>By person</h3><p class="small">A trainee gets credit for every job finished on their trainer's route that day, and the trainer they were with is tracked for each job.</p>
+  <div class="bars">${ppl.map(t=>{const c=cv(t),w=Object.entries(c.w);return `<div class="brow" style="--c:${t.color}"><div><b>${esc(nm(t))}</b><span class="small" style="display:block">${esc(tierTxt(t))}${w.length?' · '+w.map(([id,n])=>'with '+esc(nm(tech(id)).split(' ')[0])+' '+n).join(', '):''}</span></div>
+  <div class="btrack"><i style="width:${100*c.total/max}%"></i></div><b class="bnum">${c.total}</b></div>`}).join('')}</div></div>
+  <div class="panel scroll"><h3>Breakdown</h3><table><thead><tr><th>Person</th><th>Completed</th><th>As lead</th><th>As trainee</th>${TYPES.map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>
+  ${ppl.map(t=>{const c=cv(t);return `<tr><td class="nw"><span class="dot" style="--c:${t.color}"></span> ${esc(nm(t))}</td><td class="num2"><b>${c.total}</b></td><td class="num2">${c.lead}</td><td class="num2">${c.tr}</td>${TYPES.map(ty=>`<td class="num2">${c.type[ty]||0}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+  ${days.length>1?`<div class="panel scroll"><h3>Day by day</h3><table class="grid"><thead><tr><th>Person</th>${days.map(d=>`<th class="num2 nw">${sd(d)}</th>`).join('')}<th class="num2">Total</th></tr></thead><tbody>
+  ${ppl.map(t=>{const c=cv(t);return `<tr><td class="nw">${esc(nm(t))}</td>${days.map(d=>{const v=c.day[d]||0;return `<td class="num2" style="background:${v?`rgba(34,184,198,${(.12+.5*v/maxDay).toFixed(2)})`:'transparent'}">${v||''}</td>`}).join('')}<td class="num2"><b>${c.total}</b></td></tr>`}).join('')}</tbody></table></div>`:''}
+  ${done.length?'':'<p class="mut">No completed jobs in this period.</p>'}</div></section>`;
+}
+function setHTML(){
+  const tierSel=(v,attrs)=>`<select ${attrs}>${TIERS.map((n,i)=>`<option value="${i+1}" ${i+1===(v||2)?'selected':''}>${n}</option>`).join('')}</select>`;
+  const trSel=(t,attrs)=>`<select ${attrs}><option value="">Not in training</option>${staff().filter(o=>o!==t&&!o.trainer).map(o=>`<option value="${o.id}" ${t&&t.trainer===o.id?'selected':''}>Training with ${esc(o.name)}</option>`).join('')}</select>`;
+  const so=U.sopen=U.sopen||{},sec=(k,t,s)=>`<details class="panel sset" data-sec="${k}" ${so[k]?"open":""}><summary><span class="st"><b>${t}</b><span class="small">${s}</span></span></summary><div class="sbody">`;
+  return `<section class="band top"><div class="in"><h1>Settings</h1><p>Employees and their tiers, service plans, the chemical list techs pick from, and the business name used in customer messages.</p></div></section>
+  <section class="band"><div class="in sets">${U.flash?`<div class="flash">${esc(U.flash)}</div>`:''}${sec('emp','Employees',`${staff().length} employees, tiers and trainees`)}
+  <p class="small">An employee in training rides along on their trainer's route: they sign in with their own PIN, see and work the trainer's stops, and get no jobs of their own.</p>
+  <ul class="jobs">${staff().map(t=>`<li class="job"><span class="num" style="--c:${t.color}">${esc(t.name.charAt(0))}</span><div><b>${esc(t.name)}</b><span class="small">PIN ${esc(t.pin)} · ${S.jobs.filter(j=>j.tid===t.id&&j.date===TODAY).length} jobs today${traineesOf(t.id).length?' · training '+traineesOf(t.id).map(x=>esc(x.name)).join(', '):''}</span></div>
+  <div class="acts">${tierSel(t.tier,`data-ch="tier" data-id="${t.id}" aria-label="Tier for ${esc(t.name)}"`)}${trSel(t,`data-ch="trainer" data-id="${t.id}" aria-label="Training for ${esc(t.name)}"`)}
+  <button type="button" class="btn ghost sm" data-act="rmemp" data-id="${t.id}">${U.rmEmp===t.id?'Click again to remove':'Remove'}</button></div></li>`).join('')||'<li class="mut">No employees yet.</li>'}</ul>
+  <form data-form="newemp" style="margin-top:16px"><h3>Add an employee</h3><div class="grid2"><label>Name<input name="name" autocomplete="off"></label><label>4-digit PIN<input name="pin" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+  <label>Tier${tierSel(1,'name="tier"')}</label><label>Training${trSel(null,'name="trainer"')}</label></div><p class="err" id="empErr"></p><button class="btn">Add employee</button></form></div></details>${sec('plans','Service plans',`${S.plans.length} plans, prices and billing cycles`)}<p class="small">Edit a plan's name, price or billing cycle, or add a new one. The price here is the starting price for new customers; each customer keeps their own price, which you can change on their record. A plan can only be deleted once no customers are on it.</p>
+  <div class="scroll"><table><thead><tr><th>Plan name</th><th>Price ($)</th><th>Billing cycle</th><th class="num2">Customers</th><th></th></tr></thead><tbody>
+  ${S.plans.map(p=>{const n=S.customers.filter(c=>c.plan===p.name).length;return `<tr><td><input data-ch="plan" data-id="${p.id}" data-f="name" value="${esc(p.name)}" aria-label="Plan name" style="min-width:150px"></td>
+  <td><input data-ch="plan" data-id="${p.id}" data-f="price" type="number" min="0" value="${esc(p.price)}" aria-label="Plan price" style="max-width:110px"></td>
+  <td><select data-ch="plan" data-id="${p.id}" data-f="cycle" aria-label="Billing cycle">${CYCLES.map(o=>`<option ${o===p.cycle?'selected':''}>${o}</option>`).join('')}</select></td>
+  <td class="num2">${n}</td><td><button type="button" class="btn ghost sm" data-act="delplan" data-id="${p.id}">${U.rmPlan===p.id?'Click again to delete':'Delete'}</button></td></tr>`}).join('')}</tbody></table></div>
+  <form data-form="newplan" class="row" style="margin-top:14px;align-items:flex-end"><label>New plan name<input name="name" placeholder="e.g. Seasonal opening" style="min-width:200px"></label><label>Price ($)<input name="price" type="number" min="0" value="99" style="max-width:110px"></label>
+  <label>Billing cycle<select name="cycle">${CYCLES.map(o=>`<option ${o==='Monthly'?'selected':''}>${o}</option>`).join('')}</select></label><button class="btn">Add plan</button></form><p class="err" id="plErr"></p></div></details>${sec('work','Work done checkboxes',`${S.work.length} items techs can tick for the customer message`)}<p class="small">These appear on every tech's checklist under Chemicals added. Whatever they tick goes into the customer's message, so keep each one short and written for the customer. Edit a line to reword it, the arrow moves it up the list, × removes it.</p>
+  <ul class="jobs">${S.work.map((w,i)=>`<li class="row" style="flex-wrap:nowrap"><input data-ch="work" data-i="${i}" value="${esc(w)}" aria-label="Work item"><button type="button" class="x" data-act="upwork" data-i="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button type="button" class="x" data-act="delwork" data-i="${i}" aria-label="Remove ${esc(w)}">×</button></li>`).join('')||'<li class="mut">No items yet.</li>'}</ul>
+  <form data-form="newwork" class="row" style="margin-top:12px;flex-wrap:nowrap"><input name="n" placeholder="New item, e.g. Replaced the cover straps" aria-label="New work item"><button class="btn">Add</button></form><p class="err" id="wkErr"></p></div></details>${sec('chem','Chemicals techs can log',`${S.chems.length} chemicals`)}<p class="small">Edit a name to rename it, × to remove one you don't stock. Changes show on every checklist right away.</p>
+  <ul class="jobs">${S.chems.map((n,i)=>`<li class="row" style="flex-wrap:nowrap"><input data-ch="chem" data-i="${i}" value="${esc(n)}" aria-label="Chemical name"><button type="button" class="x" data-act="delchem" data-i="${i}" aria-label="Remove ${esc(n)}">×</button></li>`).join('')||'<li class="mut">No chemicals yet.</li>'}</ul>
+  <form data-form="newchem" class="row" style="margin-top:12px;flex-wrap:nowrap"><input name="n" placeholder="New chemical, e.g. Enzyme treatment" aria-label="New chemical"><button class="btn">Add</button></form><p class="err" id="chErr"></p></div></details>${sec('biz','Business name and payment link',esc(S.biz)+(S.payLink?' · payment link set':' · no payment link'))}<h3 style="margin-top:0">Business name used in customer messages</h3><input data-in="biz" value="${esc(S.biz)}" aria-label="Business name">
+  <h3 style="margin-top:16px">Payment link for reminder texts</h3><p class="small">Optional. Paste your Square, Stripe, PayPal or Venmo link and it goes into every payment reminder. Leave it blank to list the ways you accept payment instead.</p><input data-in="paylink" value="${esc(S.payLink||'')}" placeholder="https://" aria-label="Payment link"></div></details></div></section>`;
+}
+const stat=(n,l,al)=>`<div class="stat${al&&n?' alert':''}"><b>${n}</b><span>${l}</span></div>`;
+
+function boardHTML(){
+  const d=U.date,all=S.jobs.filter(j=>j.date===d),rs=crew().map(t=>({t,...route(t.id,d)})),un=all.filter(j=>!j.tid);
+  const iss=all.filter(j=>j.report&&(j.report.issue||flags(j.report).length)).length;
+  const custs=[...S.customers].sort((a,b)=>a.name.localeCompare(b.name));
+  return `<section class="band top"><div class="in"><div class="toprow"><h1>${d===TODAY?"Today's board":'Board for '+fmtDate(d)}</h1>
+  <div class="row"><button class="btn ghost sm" data-act="day" data-n="-1">Prev day</button><input type="date" data-ch="date" value="${d}" aria-label="Date"><button class="btn ghost sm" data-act="day" data-n="1">Next day</button></div></div>
+  <div class="stats">${stat(all.length,'jobs scheduled')}${stat(all.filter(j=>j.status==='done').length,'completed')}${stat(un.length,'unassigned',1)}${stat(iss,'need attention',1)}</div></div></section>
+  <section class="band"><div class="in">${U.flash?`<div class="flash${U.ok?' ok':''}">${esc(U.flash)}</div>`:''}<div class="split"><div class="map">${mapSVG(rs,un)}</div><div>
+  <form class="panel" data-form="addjob"><h3>Add a job</h3><div class="grid2"><label>Customer<select name="cid">${custs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
+  <label>Date<input type="date" name="date" value="${d}"></label></div>
+  <div class="grid2" style="margin-top:10px"><label>Job type<select name="type">${TYPES.map(o=>`<option>${o}</option>`).join('')}</select></label>
+  <label>Assign to<select name="tid"><option value="auto">Auto-assign closest tech</option><option value="">Leave unassigned</option>${crew().map(t=>`<option value="${t.id}">${t.isMgr?'Me (manager)':esc(t.name)}</option>`).join('')}</select></label></div>
+  <label style="margin-top:10px">What the tech needs to know<textarea name="details" placeholder="e.g. Heater error code FLO, check flow and pressure switch" style="min-height:64px"></textarea></label>
+  <label class="chk"><input type="checkbox" name="urgent"> Emergency: put first on the route</label>
+  <button class="btn">Add job</button></form>
+  <div class="panel"><h3>Unassigned (${un.length})</h3>${un.length?`<ul class="jobs">${un.map(j=>jobRow(j,null)).join('')}</ul>`:'<p class="mut">Everything is assigned.</p>'}
+  <div class="row" style="margin-top:12px"><button class="btn sm" data-act="autoall" ${un.length?'':'disabled'}>Auto-assign all</button><button class="btn ghost sm" data-act="optall">Re-optimize all routes</button></div></div></div></div>
+  <div class="cols">${rs.map(r=>`<div class="panel" style="--c:${r.t.color}"><div class="colhead"><span class="dot"></span><h3>${r.t.isMgr?'You (manager)':esc(r.t.name)}</h3><span class="tag">${r.js.length} job${r.js.length===1?'':'s'}</span></div>
+  ${r.t.isMgr?'':`<p class="small" style="margin:4px 0 0">${esc(tierName(r.t))}${traineesOf(r.t.id).length?' · <b>Trainee riding along:</b> '+traineesOf(r.t.id).map(x=>esc(x.name)).join(', '):''}</p>`}
+  ${r.t.isMgr?'<p class="small" style="margin:4px 0 0">Assign yourself jobs on busy days or emergencies. Work them in the My route tab.</p>':''}
+  <div class="meter"><i style="width:${r.js.length?100*r.js.filter(j=>j.status==='done').length/r.js.length:0}%"></i></div>
+  <p class="small">${r.js.filter(j=>j.status==='done').length} done · ${r.mi.toFixed(1)} mi · done ~${r.js.length?clockM(r.end):'—'}</p>
+  <ul class="jobs">${listOrder(r).map(j=>jobRow(j,r,r.js.indexOf(j))).join('')||'<li class="mut">No jobs.</li>'}</ul>
+  ${r.js.length?`<a class="btn ghost sm" style="margin-top:10px" href="${esc(gmaps(r.js))}" target="_blank" rel="noopener">Route in Google Maps</a>`:''}</div>`).join('')}</div></div></section>`;
+}
+function jobRow(j,r,i){
+  const c=cOf(j),dn=j.status==='done',eta=r?r.eta[i]:null,f=dn?flags(j.report):[];
+  return `<li class="job"><span class="num" style="--c:${dn?'#8aa0a4':r?r.t.color:'var(--coral)'}">${r?stopNo(r,j):'?'}</span><div>${payMark(c)}<b>${esc(c.name)}</b><span class="small">${esc(c.addr)} · ${dn?'Done '+clockT(j.doneAt):r?'ETA '+clockM(eta):'not routed'}</span>
+  <div>${typeTags(j)}</div>
+  ${dn&&(j.report.issue||f.length)?' <span class="tag coral">Check report</span>':''}${dn&&!j.report.issue&&!f.length?' <span class="tag ok">All good</span>':''}</div>
+  <div class="acts"><select data-ch="assign" data-id="${j.id}" aria-label="Assign tech" ${dn?'disabled':''}><option value="">Unassigned</option>${crew().map(t=>`<option value="${t.id}" ${t.id===j.tid?'selected':''}>${t.isMgr?'Me (manager)':esc(t.name)}</option>`).join('')}</select>
+  <a class="btn ghost sm" href="${esc(gcal(j,eta))}" target="_blank" rel="noopener">Calendar</a>${dn?'':`<button type="button" class="x" data-act="rmjob" data-id="${j.id}" aria-label="Remove job">×</button>`}</div></li>`;
+}
+
+function custHTML(){
+  const last=id=>{const d=S.jobs.filter(j=>j.cid===id&&j.status==='done').map(j=>j.date).sort().pop();return d?fmtDate(d):'—'};
+  const days=c=>c.nextBill?Math.round((pd(c.nextBill)-pd(TODAY))/864e5):null;
+  const soon=S.customers.filter(c=>{const n=days(c);return n!==null&&n<=7}).length;
+  const list=[...S.customers].sort((a,b)=>a.name.localeCompare(b.name));
+  return `<section class="band top"><div class="in"><div class="toprow"><h1>Customers</h1><button class="btn" data-act="editcust" data-id="new">Add customer</button></div>
+  <div class="stats">${stat(S.customers.length,'customers')}${stat(S.customers.filter(c=>!isOnce(c)).length,'on a plan')}${stat(S.customers.filter(isOnce).length,'one-time')}${stat(soon,'renewing within 7 days',1)}</div></div></section>
+  <section class="band"><div class="in">${U.edit?custForm():''}${U.hist&&cById(U.hist)?`<div class="panel" style="margin-bottom:20px"><div class="toprow"><h2 style="margin:0">${esc(cById(U.hist).name)}</h2><button class="btn ghost sm" data-act="closehist">Close</button></div><p class="small">${esc(cById(U.hist).addr)} · ${esc(cById(U.hist).phone)}</p>${histHTML(cById(U.hist))}</div>`:''}<input data-in="q" placeholder="Search name, address or phone" aria-label="Search customers" style="max-width:420px;margin-bottom:12px">
+  <table class="stack"><thead><tr><th>Name</th><th>Address</th><th>Phone</th><th>Plan</th><th>Next billing</th><th>Last service</th><th></th></tr></thead><tbody>
+  ${list.map(c=>{const n=days(c);return `<tr data-s="${esc((c.name+' '+c.addr+' '+c.phone).toLowerCase())}"><td>${payMark(c)}<b>${esc(c.name)}</b>${alertsOf(c.id).length?` <span class="tag coral nw">${alertsOf(c.id).length} to watch</span>`:''}</td><td>${esc(c.addr)}</td><td class="nw">${esc(c.phone)}</td>
+  <td>${esc(c.plan)} <span class="mut nw">$${esc(c.price)}</span></td><td class="nw">${c.nextBill?esc(fmtDate(c.nextBill))+(n<=7?` <span class="tag ${n<0?'coral':'aq'}">${n<0?'overdue':n===0?'today':'in '+n+'d'}</span>`:''):'—'}</td>
+  <td class="nw">${last(c.id)}</td><td class="nw"><button class="btn sm" data-act="hist" data-id="${c.id}">History & notes</button> <button class="btn ghost sm" data-act="editcust" data-id="${c.id}">Edit</button></td></tr>`}).join('')}</tbody></table></div></section>`;
+}
+function custForm(){
+  const c=U.edit==='new'?{name:'',phone:'',addr:'',gate:'',tub:'',notes:'',plan:'Monthly',price:89,nextBill:addDays(TODAY,30),san:'Chlorine',x:7,y:5}:cById(U.edit);
+  const f=(k,l,t='text')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(c[k])}"></label>`;
+  return `<form class="panel" data-form="cust" style="margin-bottom:20px"><h2>${U.edit==='new'?'New customer':'Edit '+esc(c.name)}</h2><div class="split"><div><div class="grid2">
+  ${f('name','Name')}${f('phone','Mobile number','tel')}${f('addr','Street address (house number first)')}${f('gate','Gate / access')}${f('tub','Tub location and model')}
+  <label>Sanitizer<select name="san">${['Chlorine','Bromine'].map(o=>`<option ${o===c.san?'selected':''}>${o}</option>`).join('')}</select></label>
+  <label>Service plan<select name="plan" data-ch="planpick">${[...new Set([...S.plans.map(p=>p.name),c.plan])].map(o=>`<option ${o===c.plan?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
+  ${f('price','Price per period ($)','number')}${f('nextBill','Next billing / renewal date','date')}
+  <label>Usually pays by<select name="payBy">${PAYBY.map(o=>`<option ${o===(c.payBy||'Card')?'selected':''}>${o}</option>`).join('')}</select></label></div>
+  <label style="margin-top:10px">Notes for techs<textarea name="notes">${esc(c.notes)}</textarea></label></div>
+  <div><p class="lab"><b>Location</b> <span class="small">tap the map to place the house. A live version looks this up from the address.</span></p>
+  <div class="map pickmap"><svg id="picker" viewBox="0 0 140 100">${mapSVG([]).replace(/^<svg[^>]*>|<\/svg>$/g,'')}${S.customers.map(o=>`<circle cx="${o.x*10}" cy="${o.y*10}" r="1.6" fill="#8aa0a4"/>`).join('')}<circle id="pk" cx="${c.x*10}" cy="${c.y*10}" r="3.6" fill="var(--coral)" stroke="#fff" stroke-width=".9"/></svg></div>
+  <input type="hidden" name="x" id="cx" value="${c.x}"><input type="hidden" name="y" id="cy" value="${c.y}"></div></div>
+  <p class="err" id="cuErr"></p><div class="row"><button class="btn">Save customer</button><button type="button" class="btn ghost" data-act="cancelcust">Cancel</button></div></form>`;
+}
+
+const FU={ordered:['Waiting on parts','aq'],scheduled:['Visit scheduled','aq'],done:['Complete','ok'],declined:['Customer declined','']};
+const md2=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric'});
+function fuHTML(j){
+  const f=j.fu,c=cOf(j),need=!f&&repCat(j)!=='ok';
+  const st=f?`<span class="tag ${FU[f.s][1]}">${FU[f.s][0]}</span> <span class="small">${md2(f.at)}${f.part?' · '+esc(f.part):''}${f.ord?' · order '+esc(f.ord):''}${f.date?` · <b>visit ${esc(fmtDate((jobById(f.jid)||f).date))}</b> with ${esc(jobById(f.jid)?.tid?tech(jobById(f.jid).tid).name:'no tech assigned yet')}`:''}</span>`:need?'<span class="tag coral">Needs follow-up</span>':'<span class="small">No follow-up needed</span>';
+  if(j.arch)return `<div class="fu"><div>${st} <span class="tag">Archived ${md2(j.arch)}</span></div><div class="row"><button type="button" class="btn ghost sm" data-act="unarch" data-id="${j.id}">Restore</button></div></div>`;
+  return `<div class="fu"><div>${st}${f?` <button type="button" class="linkbtn dark" data-act="fu" data-s="reset" data-id="${j.id}">Undo</button>`:''}</div>
+  <div class="row">${f&&f.s==='ordered'?'':`<button type="button" class="btn ghost sm" data-act="porder" data-id="${j.id}" aria-expanded="${U.porder===j.id}">Part ordered</button>`}${f&&f.s==='scheduled'?'':`<button type="button" class="btn ghost sm" data-act="sched" data-id="${j.id}" aria-expanded="${U.sched===j.id}">Schedule visit</button>`}${f&&f.s==='done'?'':`<button type="button" class="btn ghost sm" data-act="fu" data-s="done" data-id="${j.id}">Mark complete</button>`}${f&&f.s==='declined'?'':`<button type="button" class="btn ghost sm" data-act="fu" data-s="declined" data-id="${j.id}">Declined</button>`}<button type="button" class="btn sm" data-act="arch" data-id="${j.id}">Archive</button></div>
+  ${U.porder===j.id?`<form class="panel porder" data-form="porder" data-id="${j.id}"><div class="row" style="align-items:flex-end"><label style="flex:1;min-width:180px">Part<input name="part" placeholder="e.g. Filter for ${esc(tubModel(c))}"></label><label>Supplier or order # <span class="small">(optional)</span><input name="ord" style="max-width:180px"></label>
+  <button class="btn">Confirm part ordered</button><button type="button" class="btn ghost" data-act="porder" data-id="${j.id}">Cancel</button></div><p class="err" id="poErr"></p></form>`:''}
+  ${U.sched===j.id?`<form class="panel porder" data-form="sched" data-id="${j.id}"><div class="row" style="align-items:flex-end"><label>Visit date<input name="date" type="date" min="${TODAY}" value="${addDays(TODAY,1)}"></label>
+  <label>Job type<select name="type">${TYPES.map(o=>`<option ${o==='Repair'?'selected':''}>${o}</option>`).join('')}</select></label><label>Tech<select name="tid"><option value="auto">Auto-assign</option>${crew().map(t=>`<option value="${t.id}">${t.isMgr?'Me (manager)':esc(t.name)}</option>`).join('')}<option value="">Leave unassigned</option></select></label>
+  <button class="btn">Confirm visit</button><button type="button" class="btn ghost" data-act="sched" data-id="${j.id}">Cancel</button></div><p class="small" style="margin:6px 0 0">This adds the visit to the Board for that day. When the tech finishes it, this report is marked complete.</p></form>`:''}</div>`;
+}
+function repCard(j,mgr){
+  const c=cOf(j),r=j.report,t=tech(j.tid),san=r.san||'Chlorine';
+  const p=(l,k,v)=>{const s=r[k];return `<div class="pad ${s==='OK'?'ok':s?'bad':''}">${l}<b>${esc(s||'Not tested')}${r[v]?' · '+esc(r[v]):''}</b></div>`};
+  const q=(l,v,bad)=>`<div class="pad ${bad?'bad':''}">${l}<b>${esc(v)}</b></div>`;
+  return `<article class="rep ${repCat(j)!=='ok'?'flag':''}"><header><div><h3>${esc(c.name)}</h3><p class="small">${esc(c.addr)} · ${fmtDate(j.date)}, ${clockT(j.doneAt)} · ${esc(t.name)}${crewNames(r).length?' with trainee '+esc(crewNames(r).join(', ')):''}${r.by?' (checklist by '+esc(r.by)+')':''}</p><div>${typeTags(j)}</div></div>
+  ${catTag(j)}</header>
+  <p class="tubline"><b>Hot tub:</b> ${esc(tubModel(c))} <span class="small">· ${esc(tubLoc(c))} · ${esc(c.san||'Chlorine')}${r.brand&&brandOf(c)&&r.brand!==brandOf(c)?` · trainee picked ${esc(r.brand)}`:''}</span></p>
+  ${r.training?`<p><span class="tag aq">Training checklist</span> All ${r.of} steps checked. Picked job type: ${esc(r.ttype)}. Tub brand: ${esc(r.brand)}. No water readings recorded.</p>
+  ${r.tnote?`<div class="note"><b>Trainee notes (${esc(r.by)}):</b> ${esc(r.tnote)}</div>`:''}`:''}
+  <div class="strip" ${r.training?'hidden':''}>${p('pH','ph','phv')}${p(san,'sanr','sanv')}${p('Alkalinity','alk','alkv')}${q('Water level',r.level,!['OK','Drained'].includes(r.level))}${q('Cleanliness',r.clean,r.clean==='Needs drain & refill')}${q('Filter',r.filter,r.filter==='Needs replacement')}${q('Cover',r.cover,r.cover==='Damaged')}</div>
+  ${r.chems.length?`<p><b>Chemicals added:</b> ${esc(r.chems.map(x=>x.a?x.n+' ('+x.a+')':x.n).join(', '))}</p>`:'<p class="small">No chemicals added.</p>'}
+  ${r.work&&r.work.length?`<p><b>Work done:</b> ${esc(r.work.join('; '))}</p>`:''}
+  ${r.fill?`<p><b>Fill time:</b> ${r.fill.mins} min (${clockT(r.fill.start)} to ${clockT(r.fill.end)})</p>`:''}
+  ${r.cnote?`<p><b>Note for customer:</b> ${esc(r.cnote)}</p>`:''}
+  ${r.issue?`<div class="note"><b>Issue for the manager:</b> ${esc(r.note)}</div>`:''}<p class="small">${esc(billLine(c))}</p>${mgr?fuHTML(j):''}</article>`;
+}
+function repsHTML(){
+  const fin=S.jobs.filter(j=>j.status==='done').sort((a,b)=>b.doneAt-a.doneAt),arch=fin.filter(j=>j.arch),done=fin.filter(j=>!j.arch),G={};for(const[k]of CATS)G[k]=[];for(const j of done)G[repCat(j)].push(j);
+  const sel=U.rcat||'all',show=CATS.filter(([k])=>sel==='all'||sel===k),byDate=U.rsort==='date',so=U.sopen=U.sopen||{},repCard2=j=>repCard(j,true);
+  const FG=[['need','Needs follow-up',done.filter(j=>!j.fu&&repCat(j)!=='ok'),'Problems nobody has acted on yet. Order a part, schedule a visit, or mark it complete or declined.'],
+    ['parts','Waiting on parts',done.filter(j=>j.fu&&j.fu.s==='ordered').sort((a,b)=>a.fu.at-b.fu.at),'Oldest order first. Schedule the visit once the part comes in.'],
+    ['sched','Visits scheduled',done.filter(j=>j.fu&&j.fu.s==='scheduled').sort((a,b)=>((jobById(a.fu.jid)||a.fu).date||'').localeCompare((jobById(b.fu.jid)||b.fu).date||'')),'Soonest visit first. Each one is marked complete when the tech finishes the visit.']];
+  const followView=()=>FG.map(([k,l,js,dsc])=>`<details class="rsec rs-f${k}" data-sec="f:${k}" ${so['f:'+k]===false?'':'open'}><summary><h2>${l}</h2><span class="tag">${js.length}</span><span class="small">${dsc}</span></summary><div class="reps">${js.map(repCard2).join('')||'<p class="mut">Nothing here.</p>'}</div></details>`).join('');
+  const open=l=>l.filter(j=>!j.fu&&repCat(j)!=='ok').length,closed=done.filter(j=>j.fu&&['done','declined'].includes(j.fu.s)).length;
+  const dlbl=d=>(d===TODAY?'Today · ':d===addDays(TODAY,-1)?'Yesterday · ':'')+fmtDate(d);
+  const byDay=l=>{const o={};for(const j of l)(o[j.date]=o[j.date]||[]).push(j);return Object.keys(o).sort().reverse().map(d=>[d,o[d]])};
+  const inSec=l=>byDay(l).map(([d,js])=>`<h3 class="rday">${dlbl(d)} <span class="mut">${js.length}</span></h3>${js.map(repCard2).join('')}`).join('');
+  const dateView=()=>{const l=done.filter(j=>sel==='all'||repCat(j)===sel),days=byDay(l),first=days[0]&&days[0][0];
+    return days.map(([d,js])=>{const k='r:'+d,op=k in so?so[k]:d===first,NW={chem:['chemical issue','chemical issues'],repair:['repair or replace','repair or replace'],emergency:['emergency','emergencies']},cnt=CATS.filter(([c])=>c!=='ok').map(([c])=>[c,js.filter(j=>repCat(j)===c).length]).filter(x=>x[1]);
+      return `<details class="rsec" data-sec="${k}" ${op?'open':''}><summary><h2>${dlbl(d)}</h2><span class="tag">${js.length}</span><span class="small">${cnt.length?cnt.map(([c,v])=>v+' '+NW[c][v===1?0:1]).join(' · '):'No problems found'}</span></summary>
+      <div class="reps">${js.map(repCard2).join('')}</div></details>`}).join('')||'<p class="mut">No reports yet.</p>'};
+  return `<section class="band top"><div class="in"><h1>Service reports</h1><p>Every visit is sorted into one section. A visit with more than one problem goes in the most serious section.</p>
+  <div class="per" style="margin-top:14px;width:max-content;max-width:100%" role="group" aria-label="Section"><button data-act="rcat" data-c="all" aria-pressed="${sel==='all'}">All (${done.length})</button>${CATS.map(([k,l])=>`<button data-act="rcat" data-c="${k}" aria-pressed="${sel===k}">${l} (${G[k].length})</button>`).join('')}<button data-act="rcat" data-c="follow" aria-pressed="${sel==='follow'}">Follow-up (${FG.reduce((t,g)=>t+g[2].length,0)})</button><button data-act="rcat" data-c="arch" aria-pressed="${sel==='arch'}">Archived (${arch.length})</button></div>
+  <div class="per" style="margin-top:10px;width:max-content;max-width:100%" role="group" aria-label="Sort reports"><button data-act="rsort" data-s="section" aria-pressed="${!byDate}">By section</button><button data-act="rsort" data-s="date" aria-pressed="${byDate}">By date</button></div></div></section>
+  <section class="band"><div class="in">${U.flash?`<div class="flash ok">${esc(U.flash)}</div>`:''}${sel==='arch'?'':`<div class="toprow" style="margin-bottom:12px"><span><b>${open(done)}</b> report${open(done)===1?' needs':'s need'} follow-up</span>${closed?`<button type="button" class="btn ghost sm" data-act="archdone">Archive all complete and declined (${closed})</button>`:''}</div>`}${sel==='arch'?`<p class="small">Archived reports are kept here. Restore one to put it back in its section.</p><div class="reps">${arch.sort((a,b)=>b.arch-a.arch).map(repCard2).join('')||'<p class="mut">Nothing archived yet.</p>'}</div>`:sel==='follow'?followView():byDate?dateView():show.map(([k,l,dsc])=>`<details class="rsec rs-${k}" ${k!=='ok'||sel==='ok'?'open':''}><summary><span class="rdot"></span><h2>${l}</h2><span class="tag">${G[k].length}</span>${open(G[k])?`<span class="tag coral">${open(G[k])} need follow-up</span>`:''}<span class="small">${dsc}</span></summary>
+  <div class="reps">${inSec(G[k])||'<p class="mut">Nothing here.</p>'}</div></details>`).join('')}</div></section>`;
+}
+function billHTML(){
+  const P=U.pend=U.pend||{};
+  const rows=S.customers.filter(c=>dueOf(c)).map(c=>({c,d:dueOf(c),n:daysTo(dueOf(c))})).sort((a,b)=>a.d.localeCompare(b.d)||a.c.name.localeCompare(b.c.name));
+  const un=rows.filter(x=>!x.c.paid),pa=rows.filter(x=>x.c.paid),sum=l=>l.reduce((t,x)=>t+amtOf(x.c),0);
+  const since=+pd(addDays(TODAY,-30)),got=S.customers.flatMap(c=>c.pays||[]).filter(p=>p.at>=since).reduce((t,p)=>t+p.amt,0);
+  const G=[['Overdue',x=>x.n<0],['Due in the next 7 days',x=>x.n>=0&&x.n<=7],['Due in 8 to 14 days',x=>x.n>7&&x.n<=14],['Due later',x=>x.n>14]];
+  const when=x=>`${x.n<0?'Was due':'Due'} ${fmtDate(x.d)} <span class="tag ${x.n<0?'coral':x.n<=7?'aq':''}">${x.n<0?-x.n+'d overdue':x.n===0?'today':'in '+x.n+'d'}</span>`;
+  const md=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric'});
+  const row=x=>{const c=x.c,lp=(c.pays||[]).slice(-1)[0],rm=U.remind===c.id?S.msgs.map((m,i)=>[m,i]).filter(([m])=>m.cid===c.id&&m.kind==='Payment reminder').pop():null;
+    const pv=c.id in P?P[c.id]:!!c.paid;
+    return `<li class="bill${c.id in P?' pend':''}"><span class="pm ${c.paid?'ok':'no'}" role="img" aria-label="${c.paid?'Paid':'Unpaid'}">${c.paid?'✓':'✗'}</span>
+    <div><b>${esc(c.name)}</b> <span class="mut nw">$${amtOf(c)}</span><span class="small" style="display:block">${esc(isOnce(c)?'One-time service':c.plan+' plan')} · ${when(x)}</span>
+    <span class="small" style="display:block">${c.paid&&lp?`Paid ${md(lp.at)} by ${esc(lp.method)} · $${lp.amt}${lp.note?' · '+esc(lp.note):''}`:`Usually pays by ${esc(c.payBy||'—')} · ${esc(c.phone)}${c.reminded?` · <b>Reminder sent ${md(c.reminded)}</b>`:''}`}</span></div>
+    <div class="acts"><label class="ckpaid"><input type="checkbox" data-ch="paid" data-id="${c.id}" ${pv?'checked':''}> Paid</label>${c.id in P?`<span class="tag">${pv?'Will mark paid':'Will mark unpaid'}</span>`:''}
+    ${c.paid?'':`<button type="button" class="btn sm" data-act="collect" data-id="${c.id}" aria-expanded="${U.collect===c.id}">Collect payment</button><button type="button" class="btn ghost sm" data-act="remind" data-id="${c.id}" aria-expanded="${U.remind===c.id}">Reminder text</button>`}</div>
+    ${U.collect===c.id?`<form class="bsub panel" data-form="collect" data-cid="${c.id}"><div class="row" style="align-items:flex-end"><label>Amount ($)<input name="amt" type="number" min="0" step="0.01" value="${amtOf(c)}" style="max-width:120px"></label>
+      <label>Paid by<select name="method">${PAYBY.map(o=>`<option ${o===c.payBy?'selected':''}>${o}</option>`).join('')}</select></label><label style="flex:1;min-width:160px">Note (optional)<input name="note" placeholder="e.g. Check #1042"></label><button class="btn">Save payment</button></div><p class="err" id="coErr"></p>
+      <p class="small" style="margin:6px 0 0">Taking a card in person? Run it through your card reader app, then save it here so the books match.</p></form>`:''}
+    ${rm?`<div class="bsub">${msgCard(rm[0],rm[1])}</div>`:''}</li>`};
+  const list=l=>l.length?`<ul class="bills">${l.map(row).join('')}</ul>`:'';
+  const np=Object.keys(P).length,bar=np?`<div class="applybar" role="status"><span><b>${np} change${np>1?'s':''}</b> not applied yet</span><span class="row"><button type="button" class="btn ghost sm" data-act="clearpaid">Undo</button><button type="button" class="btn" data-act="applypaid">Apply</button></span></div>`:'';
+  return `<section class="band top"><div class="in"><h1>Billing</h1><p>Who has paid and who hasn't, sorted by the next billing date. Tick or untick <b>Paid</b> on as many customers as you need, then press <b>Apply</b> to update the lists. Or use <b>Collect payment</b> to record the amount and how they paid. Reminder texts are copied to paste into your own texting app.</p>
+  <div class="stats">${stat('$'+sum(un),'unpaid')}${stat(un.filter(x=>x.n<0).length,'overdue',1)}${stat(un.filter(x=>x.n>=0&&x.n<=7).length,'unpaid, due in 7 days')}${stat('$'+got,'collected last 30 days')}</div></div></section>
+  <section class="band"><div class="in">${U.flash?`<div class="flash ok">${esc(U.flash)}</div>`:''}
+  <div class="panel"><h2 style="margin:0"><span class="pm no" aria-hidden="true">✗</span> Unpaid <span class="mut">${un.length} · $${sum(un)}</span></h2>
+  ${G.map(([l,f])=>{const g=un.filter(f);return g.length?`<h3 class="bgrp">${l} <span class="mut">${g.length} · $${sum(g)}</span></h3>${list(g)}`:''}).join('')||'<p class="mut">Everyone is paid up.</p>'}</div>
+  <div class="panel"><h2 style="margin:0 0 4px"><span class="pm ok" aria-hidden="true">✓</span> Paid <span class="mut">${pa.length} · $${sum(pa)}</span></h2><p class="small">Paid for the billing date shown. When that date passes, the next billing period starts as unpaid.</p>
+  ${list(pa)||'<p class="mut">No payments recorded yet.</p>'}</div>${bar}</div></section>`;
+}
+function textsHTML(){
+  const all=S.msgs.map((x,i)=>[x,i]).sort((a,b)=>b[0].at-a[0].at),days={},so=U.sopen=U.sopen||{};
+  for(const p of all)(days[ymd(new Date(p[0].at))]=days[ymd(new Date(p[0].at))]||[]).push(p);
+  const lbl=d=>d===TODAY?'Today ':d===addDays(TODAY,-1)?'Yesterday ':'';
+  const m=Object.keys(days).sort().reverse().map(d=>{const l=days[d],cu=l.filter(([x])=>x.kind!=='Manager alert'),left=cu.filter(([x])=>!x.copied).length,al=l.length-cu.length;
+    return `<details class="panel sset" data-sec="m:${d}" ${so['m:'+d]?'open':''}><summary><span class="st"><b>${lbl(d)} <span class="mut" style="font-weight:600">${esc(fmtDate(d))}</span></b><span class="small">${cu.length} customer message${cu.length===1?'':'s'}${al?` · ${al} manager alert${al===1?'':'s'}`:''}</span></span>${left?`<span class="tag coral">${left} not copied</span>`:cu.length?'<span class="tag ok">All copied</span>':''}</summary>
+    <div class="sbody msgs">${l.map(([x,i])=>msgCard(x,i)).join('')}</div></details>`}).join('');
+  return `<section class="band top"><div class="in"><h1>Messages</h1><p>Each finished job creates a customer message to copy and paste into your own texting app, plus an alert for the manager. Nothing is sent automatically.</p>
+  </div></section>
+  <section class="band"><div class="in sets">${m||'<p class="mut">No messages yet.</p>'}</div></section>`;
+}
+
+function techHTML(){
+  if(U.stop)return stopHTML(jobById(U.stop));
+  const t=tech(me()),r=route(t.id,TODAY),dn=r.js.filter(j=>j.status==='done').length,next=r.js.find(j=>j.status!=='done'),h=new Date().getHours();
+  const self=S.session.role==='tech'?tech(S.session.tid):t,tr=traineesOf(t.id)
+  const open=r.js.filter(j=>j.status!=='done'),fin=r.js.filter(j=>j.status==='done'),canEdit=self===t&&!isTrainee()&&(S.session.role==='mgr'||(t.tier||2)>=2);
+  return `<section class="band top" style="--c:var(--aqua)"><div class="in"><h1>Good ${h<12?'morning':h<17?'afternoon':'evening'}, ${esc(self.name.split(' ')[0])}</h1>
+  ${self!==t?`<p style="margin-bottom:6px"><span class="tag aq">In training</span> You're riding along on ${esc(t.name)}'s route today.</p>`:''}
+  ${self===t&&tr.length?`<p style="margin-bottom:6px"><span class="tag aq">Trainer</span> ${tr.map(x=>esc(x.name)).join(', ')} ${tr.length>1?'are':'is'} riding along with you today.</p>`:''}
+  <p>${fmtDate(TODAY)} · ${r.js.length} stops · ${r.mi.toFixed(1)} mi · last stop done about ${r.js.length?clockM(r.end):'—'}, then head home</p>
+  <div class="meter" style="max-width:520px"><i style="width:${r.js.length?100*dn/r.js.length:0}%"></i></div><p class="small" style="color:#cfe9ec">${dn} of ${r.js.length} done</p>
+  <div class="per" style="margin-top:14px;width:max-content;max-width:100%" role="group" aria-label="Schedule view"><button data-act="tview" data-v="today" aria-pressed="${U.tview!=='up'}">Today</button><button data-act="tview" data-v="up" aria-pressed="${U.tview==='up'}">Upcoming schedule</button></div></div></section>
+  ${U.tview==='up'?upcomingHTML(t,self):`<section class="band"><div class="in split"><div><div class="map">${mapSVG([{t,...r}])}</div>
+  <div class="row" style="margin-top:12px"><a class="btn" href="${esc(gmaps(r.js.filter(j=>j.status!=='done'),r.js.some(j=>j.status==='done')))}" target="_blank" rel="noopener">Open remaining route in Google Maps</a>${canEdit?'<button class="btn ghost" data-act="reopt">Re-optimize</button>':''}</div></div>
+  <div><h2>Stops in order</h2>${canEdit&&open.length>1?'<p class="small mut" style="margin:-4px 0 10px">Use the arrows to change your order. Finished stops move to the bottom.</p>':''}${t.isMgr&&!r.js.length?'<p class="mut">No jobs assigned to you today. On the Board, assign a job to "Me (manager)" when the crew is full or an emergency comes in.</p>':''}<ol class="stops">${[...open,...fin].map(j=>{const c=cOf(j),d=j.status==='done',i=r.js.indexOf(j),k=open.indexOf(j);return `<li><button class="stopcard ${d?'done':j===next?'next':''}" data-act="open" data-id="${j.id}">
+  <span class="num" style="--c:${d?'#8aa0a4':t.color}">${stopNo(r,j)}</span><span class="sc"><b>${esc(c.name)}</b><span>${esc(c.addr)}</span><span class="small">${d?'Done '+clockT(j.doneAt):'ETA '+clockM(r.eta[i])}${isTrainee()?'':' · '+esc(c.plan)}</span><span>${isTrainee()?(j.urgent?'<span class="tag coral">Emergency</span>':''):typeTags(j)+(!d&&alertsOf(c.id).length?' <span class="tag coral">Check history</span>':'')}</span></span>
+  ${j===next?'<span class="tag aq">Next</span>':d?'<span class="tag ok">Done</span>':''}</button>${canEdit&&!d&&open.length>1?`<span class="mvb"><button data-act="mv" data-id="${j.id}" data-v="-1" aria-label="Move ${esc(c.name)} earlier" ${k===0?'disabled':''}>↑</button><button data-act="mv" data-id="${j.id}" data-v="1" aria-label="Move ${esc(c.name)} later" ${k===open.length-1?'disabled':''}>↓</button></span>`:''}</li>`}).join('')||'<p class="mut">No stops today.</p>'}</ol></div></div></section>`}`;
+}
+function upcomingHTML(t,self){
+  const days=Array.from({length:7},(_,k)=>addDays(TODAY,k+1)).map(d=>({d,...route(t.id,d)})).filter(x=>x.js.length);
+  return `<section class="band"><div class="in"><h2>Next 7 days</h2><p class="mut">${self!==t?`As a trainee you ride with ${esc(t.name)}, so this is their schedule. `:''}Stops are in driving order with estimated arrival times. The office may still add or move jobs, so check again in the morning.</p>
+  ${days.length?days.map((x,k)=>{const cnt={};x.js.forEach(j=>{const ty=j.type||'Regular maintenance';cnt[ty]=(cnt[ty]||0)+1});
+  return `<details class="panel up" ${k===0?'open':''}><summary><div><h3 style="margin:0">${fmtDate(x.d)}</h3><span class="small">${x.js.length} stops · ${x.mi.toFixed(1)} mi · ${clockM(x.eta[0])} to about ${clockM(x.end)}</span></div>
+  <div class="row" style="gap:6px">${Object.entries(cnt).map(([ty,n])=>`<span class="tag ${ty==='Regular maintenance'?'':'aq'}">${n} ${esc(ty)}</span>`).join('')}</div></summary>
+  <ol class="stops" style="margin-top:12px">${x.js.map((j,i)=>{const c=cOf(j),al=alertsOf(c.id);return `<li class="upstop"><span class="num" style="--c:${t.color}">${i+1}</span><div class="sc"><b>${esc(c.name)}</b><span>${esc(c.addr)} · ETA ${clockM(x.eta[i])}</span>
+  <span>${typeTags(j)}${al.length?' <span class="tag coral">Check history</span>':''}</span>${j.details?`<span class="small">${esc(j.details)}</span>`:''}<span class="small">Access: ${esc(c.gate)} · ${esc(c.tub)}</span></div>
+  <a class="btn ghost sm" href="${esc(gcal(j,x.eta[i]))}" target="_blank" rel="noopener">Calendar</a></li>`}).join('')}</ol></details>`}).join(''):'<p class="mut">Nothing scheduled in the next 7 days yet.</p>'}</div></section>`;
+}
+function stopHTML(j){
+  const c=cOf(j),t=tech(j.tid),r=route(t.id,j.date),i=r.js.indexOf(j);
+  const head=`<button class="back" data-act="back">← Back to route</button><div class="row" style="margin-top:8px"><span class="num" style="--c:${t.color};width:40px;height:40px;font-size:18px">${stopNo(r,j)}</span><div><h1 style="margin:0">${esc(c.name)}</h1><p class="mut" style="margin:0">${esc(c.addr)}</p></div></div>`;
+  if(j.status==='done'){const nx=r.js.find(x=>x.status!=='done'),mi=S.msgs.findIndex(x=>x.jid===j.id&&x.kind==='Customer message');
+    return `<section class="band"><div class="in" style="max-width:760px">${head}<div class="step ok"><h3>Job complete</h3><p class="small">The manager has the full report. Copy the message below and paste it into a text to ${esc(c.name)} at ${esc(c.phone)}.</p>${mi>=0?msgCard(S.msgs[mi],mi):''}</div>
+    <div style="margin-top:16px">${repCard(j)}</div>${nx?`<button class="btn big" style="margin-top:16px" data-act="open" data-id="${nx.id}">Next stop: ${esc(cOf(nx).name)}</button>`:'<p class="step">All stops done. You can head home.</p>'}</div></section>`}
+  if(isTrainee())return trainHTML(j,c,t,r,i,head);
+  const d=j.draft||{san:c.san,chems:[]},ar=!!j.arrived,num=(c.addr.match(/^\d+/)||[''])[0];
+  const drained=['Winterize','Drain & clean'].includes(j.type);
+  const test=(k,v,l,tgt)=>`<div class="q"><div class="lab">${l} <span class="small" ${k==='sanr'?'id="sanT"':''}>${tgt}</span></div><div class="seg">${RATES.map(o=>`<label><input type="radio" name="${k}" value="${o}" ${d[k]===o?'checked':''}><span>${o}</span></label>`).join('')}</div>
+  <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:6px">Exact reading, optional<input name="${v}" type="number" step="0.1" inputmode="decimal" value="${esc(d[v])}" style="max-width:110px;margin:0"><span class="chip" data-r="${k}"></span></label></div>`;
+  const seg=(k,l)=>`<div class="q"><div class="lab">${l}</div><div class="seg">${OPT[k].map(o=>`<label><input type="radio" name="${k}" value="${esc(o)}" ${d[k]===o?'checked':''}><span>${esc(o)}</span></label>`).join('')}</div></div>`;
+  return `<section class="band"><div class="in" style="max-width:760px">${head}
+  <div class="step" style="background:var(--card);border-color:transparent"><div class="lab small">This job is</div><h2 style="margin:2px 0 6px">${esc(j.type||'Regular maintenance')}</h2>${j.urgent?'<span class="tag coral">Emergency</span>':''}
+  <p style="margin:6px 0 0">${j.details?esc(j.details):'Standard visit: test and balance water, clean, check filter and cover.'}</p></div>
+  <div class="facts"><div><span>ETA</span>${clockM(r.eta[i])}</div><div><span>Access</span>${esc(c.gate)}</div><div><span>Tub</span>${esc(c.tub)}</div><div><span>Phone</span>${esc(c.phone)}</div><div><span>Plan</span>${esc(c.plan)} · $${esc(c.price)}</div>${c.notes?`<div><span>Notes</span>${esc(c.notes)}</div>`:''}</div>
+  <a class="btn ghost" href="${esc(gmap1(c))}" target="_blank" rel="noopener">Navigate here</a>
+  <div class="step ${alertsOf(c.id).length?'warnstep':''}">${histHTML(c)}</div>
+  <div class="step ${ar?'ok':''}"><h3>1. Confirm you're at the right house</h3>${ar?`<p style="margin:0">House number ${esc(num)} confirmed${j.arrivedAt?' at '+clockT(j.arrivedAt):''}.</p>`:
+  `<p>Type the house number you see on the mailbox or front of the house. The checklist unlocks when it matches.</p><form data-form="arrive" class="row"><input name="n" inputmode="numeric" placeholder="House number" style="max-width:200px" aria-label="House number"><button class="btn">Confirm address</button></form><p class="err" id="arErr"></p>`}</div>
+  ${(()=>{const fl=j.fill||{};return `<div class="step ${fl.end?'ok':''}"><h3>Filling</h3>${!fl.start?`<label class="chk"><input type="checkbox" data-ch="needfill" ${fl.need?'checked':''} ${ar?'':'disabled'}> This tub needs to fill (after a drain, or the water is low)</label>
+  ${fl.need?`<div class="row" style="align-items:flex-end"><label>Fill time, minutes<input type="number" id="fmins" value="${fl.mins||45}" min="1" inputmode="numeric" style="max-width:130px"></label><label>Alarm, minutes before full<input type="number" id="fwarn" value="${fl.warn??5}" min="0" inputmode="numeric" style="max-width:130px"></label>
+  <button type="button" class="btn" data-act="startfill">Start fill and set alarm</button></div><p class="small">You can leave for a nearby stop while it fills. The alarm sounds and the banner at the top turns red when it's time to come back.</p>`:''}`
+  :!fl.end?`<p style="margin:0 0 8px"><b>Filling since ${clockT(fl.start)}</b>, full about ${clockT(fl.start+fl.mins*6e4)}. <span class="tag aq" data-fill="${j.id}"></span></p>
+  <div class="row"><button type="button" class="btn" data-act="fullfill">Tub is full</button><button type="button" class="btn ghost sm" data-act="addfill">Add 10 min</button><button type="button" class="btn ghost sm" data-act="cancelfill">Cancel fill</button></div>${nearbyHTML(j)}`
+  :`<p style="margin:0">Filled in ${Math.round((fl.end-fl.start)/6e4)} min (${clockT(fl.start)} to ${clockT(fl.end)}).</p>`}</div>`})()}
+  <form id="ck" data-form="ck"><div class="step"><fieldset ${ar?'':'disabled'}><h3>2. Service checklist</h3>
+  ${drained?'<p class="small">Water tests are optional on a winterize or drain job.</p>':''}
+  ${test('ph','phv','pH','target 7.2–7.8')}
+  <label style="margin-top:16px;max-width:260px">Sanitizer type<select name="san">${['Chlorine','Bromine'].map(o=>`<option ${o===(d.san||c.san)?'selected':''}>${o}</option>`).join('')}</select></label>
+  ${test('sanr','sanv','Sanitizer level','')}${test('alk','alkv','Total alkalinity','target 80–120 ppm')}
+  ${seg('level','Water level')}${seg('clean','Cleanliness')}${seg('filter','Filter')}${seg('cover','Cover condition')}
+  <div class="q"><div class="lab">Chemicals added</div>${(d.chems||[]).map((x,k)=>`<div class="chem"><select name="cn" aria-label="Chemical"><option value="">Choose chemical</option>${[...new Set([...S.chems,...(x.n?[x.n]:[])])].map(o=>`<option ${o===x.n?'selected':''}>${o}</option>`).join('')}</select><input name="ca" placeholder="Amount, e.g. 2 oz" value="${esc(x.a)}" aria-label="Amount"><button type="button" class="x" data-act="rmchem" data-i="${k}" aria-label="Remove chemical">×</button></div>`).join('')}
+  <button type="button" class="btn ghost sm" style="margin-top:8px" data-act="addchem">Add chemical</button></div>
+  <div class="q"><div class="lab">Work done <span class="small">tick everything that applies; it's added to the customer's message</span></div>
+  <div class="worklist">${[...new Set([...S.work,...(d.work||[])])].map(w=>`<label class="chk wk"><input type="checkbox" name="work" value="${esc(w)}" ${(d.work||[]).includes(w)?'checked':''}> ${esc(w)}</label>`).join('')||'<p class="small">No items set up. The manager can add them in Settings.</p>'}</div></div>
+  <div class="q"><label>Note for the customer <span class="small">added to their text</span><textarea name="cnote" placeholder="e.g. Your filter is getting worn; we recommend replacing it next month. Keep the cover on between soaks.">${esc(d.cnote)}</textarea></label></div>
+  <div class="q"><label class="chk"><input type="checkbox" name="issue" ${d.issue?'checked':''}> I ran into an issue the manager should know about</label><label>What did you find? <span class="small">manager only</span><textarea name="note" placeholder="e.g. cover strap torn, jets not working, heater error code">${esc(d.note)}</textarea></label></div></fieldset></div>
+  <div class="step"><h3>3. Complete the job</h3><p class="small">Message preview. After you complete the job you can copy it and paste it into a text to ${esc(c.phone)}. The manager gets the full report in the app.</p><div class="sms" id="smsPrev"></div>
+  <p class="err" id="ckErr"></p><button class="btn big" ${ar?'':'disabled'}>Complete job</button></div></form></div></section>`;
+}
+function trainHTML(j,c,t,r,i,head){
+  const d=j.tdraft||{n:0},ar=!!j.arrived,num=(c.addr.match(/^\d+/)||[''])[0],jt=j.type||'Regular maintenance',want=brandOf(c);
+  const typeOK=d.type===jt,brandOK=!!d.brand&&(!want||d.brand===want),dn=new Set(d.done||[]),n=dn.size,hasList=jt==='Regular maintenance',last=[...(c.log||[])].sort((a,b)=>b.at-a.at)[0];
+  const opts=[...TTYPES,...(TTYPES.some(x=>x[0]===jt)?[]:[[jt,jt]])];
+  const fb=(ok,picked,bad)=>picked?(ok?'<p class="okline" style="margin-top:8px">Correct.</p>':`<p class="err">${bad}</p>`):'';
+  let k=0;
+  return `<section class="band"><div class="in" style="max-width:760px">${head}
+  ${j.urgent?'<p style="margin:10px 0 0"><span class="tag coral">Emergency</span></p>':''}
+  <div class="facts"><div><span>Estimated arrival</span>${clockM(r.eta[i])}</div><div><span>Access</span>${esc(c.gate)}</div><div><span>Tub location</span>${esc(tubLoc(c))}</div>${c.notes?`<div><span>Notes</span>${esc(c.notes)}</div>`:''}</div>
+  <div class="step"><h3>Last note on this customer</h3>${last?`<p style="margin:0"><span class="small" style="display:block">${new Date(last.at).toLocaleDateString(undefined,{month:'short',day:'numeric'})} · ${esc(last.by)}</span>${esc(last.text)}</p>`:'<p class="small" style="margin:0">No notes on this customer.</p>'}</div>
+  <a class="btn ghost" style="margin-top:14px" href="${esc(gmap1(c))}" target="_blank" rel="noopener">Navigate here</a>
+  <div class="step ${ar?'ok':''}"><h3>1. Confirm the house number</h3>${ar?`<p style="margin:0">House number ${esc(num)} confirmed.</p>`:
+  `<p>Type the house number you see on the mailbox or front of the house.</p><form data-form="arrive" class="row"><input name="n" inputmode="numeric" placeholder="House number" style="max-width:200px" aria-label="House number"><button class="btn">Confirm address</button></form><p class="err" id="arErr"></p>`}</div>
+  <div class="step ${typeOK?'ok':''}"><fieldset ${ar?'':'disabled'}><h3>2. What type of job is this?</h3><div class="seg">${opts.map(([v,l])=>`<label><input type="radio" name="ttype" data-ch="ttype" value="${esc(v)}" ${d.type===v?'checked':''}><span>${esc(l)}</span></label>`).join('')}</div>
+  ${fb(typeOK,d.type,'Not quite. Check the job notes and the tub, or ask your trainer.')}${typeOK&&j.details?`<p style="margin:8px 0 0"><b>Job instructions:</b> ${esc(j.details)}</p>`:''}</fieldset></div>
+  <div class="step ${brandOK?'ok':''}"><fieldset ${typeOK?'':'disabled'}><h3>3. What brand of hot tub is it?</h3><p class="small" style="margin-top:0">Look for the logo on the cabinet, the cover or the topside control panel.</p>
+  <div class="seg">${TUBS.map(b=>`<label><input type="radio" name="tbrand" data-ch="tbrand" value="${esc(b)}" ${d.brand===b?'checked':''}><span>${esc(b)}</span></label>`).join('')}</div>
+  ${fb(brandOK,d.brand,'Not quite. Take another look at the logo, or ask your trainer.')}</fieldset></div>
+  ${typeOK&&!hasList?`<div class="step"><h3>4. Checklist</h3><p style="margin:0">The training checklist for ${esc(jt.toLowerCase())} jobs isn't set up yet. Work alongside ${esc(t.name.split(' ')[0])}, who will complete this job.</p></div>`:
+  `<div class="step ${n===TTOTAL?'ok':''}"><fieldset ${brandOK?'':'disabled'}><h3>4. Maintenance checklist</h3><p class="small" style="margin-top:0">Tick each step as you do it, in any order. You can't complete the job until every box is ticked. ${n} of ${TTOTAL} done.</p>
+  <div class="meter"><i style="width:${100*n/TTOTAL}%"></i></div>
+  ${TSTEPS.map(([sec,items])=>`<div class="q"><div class="lab">${sec}</div><div class="tlist">${items.map(it=>{const idx=k++;return `<label class="chk wk"><input type="checkbox" data-ch="tstep" data-k="${idx}" ${dn.has(idx)?'checked':''}> ${sec==='Inspect the water'?'Check '+esc(it.toLowerCase()):esc(it)}</label>`}).join('')}</div></div>`).join('')}
+  <div class="q"><label>Notes <span class="small">write down anything you noticed or any issues. Your trainer and the manager see this, not the customer.</span><textarea data-in="tnote" placeholder="e.g. Cover strap is fraying on the left side. Water was cloudy when I opened it.">${esc(d.note)}</textarea></label></div></fieldset></div>
+  ${brandOK&&n<TTOTAL?`<p class="err" style="margin-top:12px">${TTOTAL-n} box${TTOTAL-n>1?'es':''} still to tick before you can complete.</p>`:''}
+  <button class="btn big" style="margin-top:12px" data-act="tcomplete" ${n===TTOTAL&&brandOK&&typeOK?'':'disabled'}>Complete</button>`}</div></section>`;
+}
+function readCk(){
+  const f=new FormData($('#ck')),g=k=>String(f.get(k)||'').trim(),as=f.getAll('ca');
+  return{ph:g('ph'),phv:g('phv'),san:g('san')||'Chlorine',sanr:g('sanr'),sanv:g('sanv'),alk:g('alk'),alkv:g('alkv'),level:g('level'),clean:g('clean'),filter:g('filter'),cover:g('cover'),
+    chems:f.getAll('cn').map((n,i)=>({n:String(n),a:String(as[i]||'').trim()})),work:f.getAll('work').map(String),cnote:g('cnote'),issue:!!f.get('issue'),note:g('note')};
+}
+const rangeOf=(k,san)=>k==='ph'?RANGE.ph:k==='alk'?RANGE.alk:RANGE[san||'Chlorine'];
+function updCk(){
+  const j=jobById(U.stop);if(!j||j.status==='done'||!$('#ck'))return;const d=j.arrived?readCk():(j.draft||{san:cOf(j).san,chems:[]});
+  for(const[k]of TESTS){const el=document.querySelector(`[data-r="${k}"]`);if(el){const s=d[k];el.textContent=s?(s==='OK'?'In range':s):'';el.className='chip '+(s==='OK'?'ok':s?'low':'')}}
+  $('#sanT').textContent=`target ${RANGE[d.san||'Chlorine'].join('–')} ppm`;$('#smsPrev').textContent=smsText(j,d,Date.now());
+}
+
+document.addEventListener('click',e=>{
+  const pk=e.target.closest('#picker');
+  if(pk){const pt=pk.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(pk.getScreenCTM().inverse());
+    const x=Math.max(.3,Math.min(13.7,p.x/10)),y=Math.max(.3,Math.min(9.7,p.y/10));$('#cx').value=x.toFixed(2);$('#cy').value=y.toFixed(2);$('#pk').setAttribute('cx',x*10);$('#pk').setAttribute('cy',y*10);return}
+  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  if(a!=='reset')U.reset=0;if(a!=='rmemp')U.rmEmp=null;if(a!=='delplan')U.rmPlan=null;
+  if(a==='copymsg'||a==='copyphone'){const x=S.msgs[+b.dataset.i];copyText(a==='copymsg'?x.body:x.phone,b,()=>{if(a==='copymsg'){x.copied=true;if(x.kind==='Payment reminder'&&cById(x.cid))cById(x.cid).reminded=Date.now();save();setTimeout(()=>{const y=scrollY;render();scrollTo(0,y)},900)}});return}
+  if(a==='collect'){U.collect=U.collect===id?null:id;U.remind=null}
+  if(a==='applypaid'){let p=0,u=0;for(const[cid,v]of Object.entries(U.pend||{})){const c=cById(cid);if(!c||v===!!c.paid)continue;const d=dueOf(c);c.pays=c.pays||[];
+      if(v){c.paid=true;c.pays.push({at:Date.now(),amt:amtOf(c),method:c.payBy||'Not recorded',due:d});p++}
+      else{c.paid=false;const k=c.pays.map(x=>x.due).lastIndexOf(d);if(k>=0)c.pays.splice(k,1);u++}}
+    U.pend={};U.collect=null;U.remind=null;U.flash=[p?`${p} marked paid`:'',u?`${u} moved back to unpaid`:''].filter(Boolean).join(', ')+'.';save()}
+  if(a==='clearpaid')U.pend={};
+  if(a==='remind'){if(U.remind===id)U.remind=null;else{const c=cById(id);S.msgs.push({at:Date.now(),to:c.name,phone:c.phone,kind:'Payment reminder',body:remindText(c),cid:c.id});U.remind=id;U.collect=null;save()}}
+  if(a==='delplan'){const p=S.plans.find(x=>x.id===id),n=S.customers.filter(c=>c.plan===p.name).length;
+    if(n){U.flash=`${n} customer${n>1?'s are':' is'} on the ${p.name} plan. Move them to another plan on the Customers tab first.`}
+    else if(U.rmPlan!==id){U.rmPlan=id}else{S.plans=S.plans.filter(x=>x!==p);U.rmPlan=null;save()}}
+  if(a==='rmemp'){if(U.rmEmp!==id){U.rmEmp=id}else{const t=tech(id);t.removed=true;U.rmEmp=null;let n=0;
+    for(const j of S.jobs)if(j.tid===id&&j.status!=='done'){j.tid=null;n++}
+    for(const x of traineesOf(id))x.trainer=null;U.flash=`${t.name} removed.${n?` ${n} open job(s) moved to Unassigned on the Board.`:''} Past reports keep their name.`;save()}}
+  if(a==='tab'){U.tab=b.dataset.t;U.edit=null;U.stop=null}
+  else if(a==='logout'){S.session=null;U.stop=null;save()}
+  else if(a==='day')U.date=addDays(U.date,+b.dataset.n);
+  else if(a==='open'){U.stop=id;scrollTo(0,0)}
+  else if(a==='back')U.stop=null;
+  else if(a==='reopt'){optimize(me(),TODAY);save()}
+  else if(a==='mv'){const j=jobById(id),open=route(j.tid,j.date).js.filter(x=>x.status!=='done'),k=open.indexOf(j),n=k+(+b.dataset.v);if(k>=0&&n>=0&&n<open.length){[open[k],open[n]]=[open[n],open[k]];const fin=S.jobs.filter(x=>x.tid===j.tid&&x.date===j.date&&x.status==='done').length;open.forEach((x,i)=>x.order=fin+i);save()}}
+  else if(a==='optall'){const d=U.date,res=rebalance(d),un=S.jobs.filter(j=>j.date===d&&!j.tid).length;crew().forEach(t=>optimize(t.id,d));save();U.ok=true;
+    U.flash=(res&&!res.moved&&Math.abs(res.to-res.from)<.05?'Routes are already split by area and in the shortest order. Nothing changed.':res?`Routes re-optimized by area. ${res.counts.map(([t,n])=>`${t.name.split(' ')[0]} ${n} job${n===1?'':'s'}${res.drains.find(x=>x[0]===t)[1]?` (${res.drains.find(x=>x[0]===t)[1]} drain${res.drains.find(x=>x[0]===t)[1]>1?'s':''})`:''}`).join(', ')}. ${res.moved} job${res.moved===1?'':'s'} moved between techs; total driving ${res.from.toFixed(1)} mi to ${res.to.toFixed(1)} mi.${res.to>res.from+.05?' That is a little more driving so the Drain & clean jobs are split between techs.':''}`:'There are no open jobs to re-optimize on this day.')+(un?` ${un} unassigned job${un===1?' was':'s were'} left alone: use Auto-assign all.`:'')}
+  else if(a==='autoall'){let left=0;for(const j of S.jobs.filter(j=>j.date===U.date&&!j.tid))if(!autoAssign(j))left++;crew().forEach(t=>optimize(t.id,U.date));save();if(left)U.flash=`${left} job(s) left unassigned: there are no techs to give them to.`}
+  else if(a==='rmjob'){const j=jobById(id);S.jobs=S.jobs.filter(x=>x!==j);for(const o of S.jobs)if(o.fu&&o.fu.s==='scheduled'&&o.fu.jid===j.id){o.fu=o.fu.part?{s:'ordered',at:o.fu.at,part:o.fu.part,ord:o.fu.ord,by:o.fu.by}:undefined;if(!o.fu)delete o.fu;U.flash=`The follow-up visit for ${cOf(j).name} was removed, so its report is back in Follow-up.`}if(j.tid)optimize(j.tid,j.date);save()}
+  else if(a==='editcust'){U.edit=id;scrollTo(0,0)}
+  else if(a==='cancelcust')U.edit=null;
+  else if(a==='addchem'||a==='rmchem'){const j=jobById(U.stop);j.draft=readCk();if(a==='addchem')j.draft.chems.push({n:'',a:''});else j.draft.chems.splice(+b.dataset.i,1);save()}
+  else if(a==='issues')U.issuesOnly=!U.issuesOnly;
+  else if(a==='per')U.per=b.dataset.p;
+  else if(a==='rcat')U.rcat=b.dataset.c;
+  else if(a==='rsort')U.rsort=b.dataset.s;
+  else if(a==='fu'){const j=jobById(id);if(b.dataset.s==='reset'){const sj=j.fu&&j.fu.s==='scheduled'&&jobById(j.fu.jid);if(sj&&sj.status!=='done'){S.jobs=S.jobs.filter(x=>x!==sj);if(sj.tid)optimize(sj.tid,sj.date);U.flash=`The ${fmtDate(sj.date)} visit was taken off the Board.`}if(j.fu&&j.fu.s==='scheduled'&&j.fu.part)j.fu={s:'ordered',at:j.fu.at,part:j.fu.part,ord:j.fu.ord,by:j.fu.by};else delete j.fu}else j.fu={s:b.dataset.s,at:Date.now(),by:whoAmI()};U.porder=null;save()}
+  else if(a==='porder'){U.porder=U.porder===id?null:id;U.sched=null}
+  else if(a==='sched'){U.sched=U.sched===id?null:id;U.porder=null}
+  else if(a==='arch'){jobById(id).arch=Date.now();U.porder=null;U.flash=`Report for ${cOf(jobById(id)).name} archived. Find it under Archived.`;save()}
+  else if(a==='unarch'){delete jobById(id).arch;U.flash=`Report for ${cOf(jobById(id)).name} restored.`;save()}
+  else if(a==='archdone'){let n=0;for(const j of S.jobs)if(j.status==='done'&&!j.arch&&j.fu&&['done','declined'].includes(j.fu.s)){j.arch=Date.now();n++}U.flash=`${n} report${n===1?'':'s'} archived.`;save()}
+  else if(a==='tview'){U.tview=b.dataset.v;U.stop=null}
+  else if(a==='hist'){U.hist=id;U.edit=null;scrollTo(0,0)}
+  else if(a==='closehist')U.hist=null;
+  else if(a==='phone')U.phone=!U.phone;
+  else if(a==='copylink'){try{navigator.clipboard.writeText(APP_URL).then(()=>{b.textContent='Link copied'},()=>{b.textContent='Copy failed: select the link above'})}catch(err){b.textContent='Copy failed: select the link above'}return}
+  else if(a==='snav'){const n=+b.dataset.n,P=U.per||'week',e0=U.sdate||TODAY;if(P==='month'){const d=pd(e0);d.setDate(1);d.setMonth(d.getMonth()+n);U.sdate=ymd(d)}else U.sdate=addDays(e0,n*{day:1,week:7,biweek:14}[P])}
+  else if(a==='startfill'){const j=jobById(U.stop),mins=Math.max(1,+$('#fmins').value||45),warn=Math.min(Math.max(0,+$('#fwarn').value||0),mins-1);initAudio();j.fill={need:true,mins,warn,start:Date.now()};save()}
+  else if(a==='fullfill'){const j=jobById(U.stop);j.fill.end=Date.now();j.fill.ring=false;save()}
+  else if(a==='addfill'){const j=jobById(U.stop);j.fill.mins+=10;j.fill.alarmed=false;j.fill.ring=false;save()}
+  else if(a==='cancelfill'){const j=jobById(U.stop);j.fill={need:true,mins:j.fill.mins,warn:j.fill.warn};save()}
+  else if(a==='stopalarm'){const j=jobById(id);j.fill.ring=false;save()}
+  else if(a==='delchem'){S.chems.splice(+b.dataset.i,1);save()}
+  else if(a==='tcomplete'){const j=jobById(U.stop),d=j.tdraft||{};if(new Set(d.done||[]).size<TTOTAL)return;
+    finish(j,{training:true,ttype:d.type,brand:d.brand,steps:TTOTAL,of:TTOTAL,ph:'',sanr:'',alk:'',chems:[],work:[...TWORK],cnote:'',issue:false,note:'',tnote:(d.note||'').trim(),by:tech(S.session.tid).name},Date.now());save();scrollTo(0,0)}
+  else if(a==='delwork'){S.work.splice(+b.dataset.i,1);save()}
+  else if(a==='upwork'){const i=+b.dataset.i;if(i>0){[S.work[i-1],S.work[i]]=[S.work[i],S.work[i-1]];save()}}
+  else if(a==='reset'){if(!U.reset){U.reset=1}else{U.reset=0;const s=S.session;seed();S.session=s;U.stop=null;U.edit=null;U.date=TODAY;save()}}
+  render();
+});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.sec){U.sopen=U.sopen||{};U.sopen[d.dataset.sec]=d.open}},true);
+document.addEventListener('change',e=>{
+  const el=e.target,ch=el.dataset.ch;if(!ch)return;
+  if(ch==='date'&&el.value){U.date=el.value;render()}
+  if(ch==='paid'){const c=cById(el.dataset.id),P=U.pend=U.pend||{};if(el.checked===!!c.paid)delete P[c.id];else P[c.id]=el.checked;
+    const y=scrollY;render();scrollTo(0,y);return}
+  if(ch==='needfill'){const j=jobById(U.stop);j.fill={...(j.fill||{}),need:el.checked};save();render()}
+  if(ch==='sdate'&&el.value){U.sdate=el.value;render()}
+  if(ch==='planpick'){const p=S.plans.find(x=>x.name===el.value),pr=el.form&&el.form.querySelector('[name=price]');if(p&&pr)pr.value=p.price}
+  if(ch==='plan'){const p=S.plans.find(x=>x.id===el.dataset.id),f=el.dataset.f,v=el.value.trim();
+    if(f==='name'){if(!v||S.plans.some(x=>x!==p&&x.name.toLowerCase()===v.toLowerCase())){U.flash=v?`There is already a plan called ${v}.`:'A plan needs a name.';render();return}
+      for(const c of S.customers)if(c.plan===p.name)c.plan=v;p.name=v}
+    else if(f==='price')p.price=Math.max(0,+v||0);else p.cycle=v;save();render()}
+  if(ch==='tier'){tech(el.dataset.id).tier=+el.value;save();render()}
+  if(ch==='trainer'){const t=tech(el.dataset.id),v=el.value||null;
+    if(v&&traineesOf(t.id).length){U.flash=`${t.name} is training someone, so they can't also be in training. Move their trainee first.`;render();return}
+    t.trainer=v;let n=0;if(v)for(const j of S.jobs)if(j.tid===t.id&&j.status!=='done'){j.tid=null;n++}
+    if(n)U.flash=`${n} open job(s) of ${t.name} moved to Unassigned, since trainees ride along instead of running their own route.`;save();render()}
+  if(ch==='ttype'||ch==='tbrand'||ch==='tstep'){const j=jobById(U.stop),d=j.tdraft=j.tdraft||{n:0};
+    if(ch==='ttype')d.type=el.value;else if(ch==='tbrand')d.brand=el.value;else{const k=+el.dataset.k,s=new Set(d.done||[]);el.checked?s.add(k):s.delete(k);d.done=[...s]}
+    const y=scrollY;save();render();scrollTo(0,y);return}
+  if(ch==='work'){const v=el.value.trim();if(v)S.work[+el.dataset.i]=v;else el.value=S.work[+el.dataset.i];save()}
+  if(ch==='chem'){const v=el.value.trim();if(v)S.chems[+el.dataset.i]=v;else el.value=S.chems[+el.dataset.i];save()}
+  if(ch==='assign'){const j=jobById(el.dataset.id),old=j.tid,nt=el.value||null;
+    j.tid=nt;j.order=99;if(old)optimize(old,j.date);if(nt)optimize(nt,j.date);save();render()}
+});
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.closest('#ck')){const j=jobById(U.stop);
+    const t=TESTS.find(x=>x[1]===el.name);if(t&&el.value!==''&&!isNaN(+el.value)){const s=autoRate(el.value,rangeOf(t[0],$('#ck select[name=san]').value)),rb=$(`#ck input[name=${t[0]}][value="${s}"]`);if(rb)rb.checked=true}
+    j.draft=readCk();save();updCk()}
+  else if(el.dataset.in==='q'){const q=el.value.toLowerCase().trim();document.querySelectorAll('tr[data-s]').forEach(r=>r.style.display=r.dataset.s.includes(q)?'':'none')}
+  else if(el.dataset.in==='tnote'){const j=jobById(U.stop);(j.tdraft=j.tdraft||{}).note=el.value;save()}
+  else if(el.dataset.in==='biz'){S.biz=el.value.trim()||'Our team';save()}
+  else if(el.dataset.in==='paylink'){S.payLink=el.value.trim();save()}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const form=e.target,f=new FormData(form),g=k=>String(f.get(k)||'').trim();
+  switch(form.dataset.form){
+    case 'login':{const w=g('who'),pin=g('pin');const ok=w==='mgr'?pin==='1234':tech(w)?.pin===pin;
+      if(!ok){$('#lgErr').textContent='That PIN does not match. Check the Demo Logins below.';return}
+      S.session=w==='mgr'?{role:'mgr'}:{role:'tech',tid:w};U.tab='board';U.stop=null;U.date=TODAY;save();break}
+    case 'arrive':{const j=jobById(U.stop),want=(cOf(j).addr.match(/^\d+/)||[''])[0];
+      if(g('n')!==want){$('#arErr').textContent=`${g('n')||'That'} doesn't match this stop. Double-check the address, or call the office before starting.`;return}
+      j.arrived=true;j.arrivedAt=Date.now();save();break}
+    case 'ck':{const j=jobById(U.stop),d=readCk();
+      const tests=['Winterize','Drain & clean'].includes(j.type)?[]:[['ph','pH rating'],['sanr','sanitizer rating'],['alk','alkalinity rating']];
+      const miss=[...tests,['level','water level'],['clean','cleanliness'],['filter','filter'],['cover','cover']].filter(([k])=>!d[k]).map(x=>x[1]);
+      if(d.issue&&!d.note)miss.push('a description of the issue');if(filling(j))miss.push('tap "Tub is full" once it has filled');
+      if(S.session.role==='tech'&&S.session.tid!==j.tid)d.by=tech(S.session.tid).name;
+      d.fill=j.fill&&j.fill.end?{mins:Math.max(1,Math.round((j.fill.end-j.fill.start)/6e4)),start:j.fill.start,end:j.fill.end}:null;if(miss.length){$('#ckErr').textContent='Still needed: '+miss.join(', ')+'.';return}
+      delete j.draft;finish(j,d,Date.now());save();scrollTo(0,0);break}
+    case 'cust':{if(!g('name')||!/^\d+\s+\S/.test(g('addr'))){$('#cuErr').textContent='Add a name and a street address that starts with the house number.';return}
+      const o={name:g('name'),phone:g('phone'),addr:g('addr'),gate:g('gate'),tub:g('tub'),notes:g('notes'),plan:g('plan'),price:+g('price')||0,nextBill:(()=>{const cy=S.plans.find(p=>p.name===g('plan'))?.cycle||g('plan');return cy==='One-time'?'':g('nextBill')||nextCycle(TODAY,cy)})(),san:g('san'),payBy:g('payBy'),x:+g('x'),y:+g('y')};
+      if(U.edit==='new')S.customers.push({id:'c'+Date.now(),paid:false,pays:[],...o});else Object.assign(cById(U.edit),o);U.edit=null;save();break}
+    case 'newemp':{const name=g('name'),pin=g('pin');
+      if(!name){$('#empErr').textContent='Add a name.';return}
+      if(!/^\d{4}$/.test(pin)||pin==='1234'||S.techs.some(t=>!t.removed&&t.pin===pin)){$('#empErr').textContent='Pick a 4-digit PIN nobody else uses.';return}
+      const used=staff().map(t=>t.color);S.techs.push({id:'t'+Date.now(),name,pin,tier:+g('tier')||1,trainer:g('trainer')||null,color:COLORS.find(c=>!used.includes(c))||COLORS[S.techs.length%COLORS.length]});
+      U.flash=`${name} added. They can sign in with PIN ${pin}.`;save();break}
+    case 'newplan':{const name=g('name');if(!name){$('#plErr').textContent='Give the plan a name.';return}
+      if(S.plans.some(p=>p.name.toLowerCase()===name.toLowerCase())){$('#plErr').textContent=`There is already a plan called ${name}.`;return}
+      S.plans.push({id:'p'+Date.now(),name,price:Math.max(0,+g('price')||0),cycle:g('cycle')});save();break}
+    case 'clog':{const c=cById(form.dataset.cid),t=g('t');if(!t)return;(c.log=c.log||[]).push({at:Date.now(),by:whoAmI(),text:t});save();break}
+    case 'collect':{const c=cById(form.dataset.cid),amt=+g('amt');if(!(amt>0)){$('#coErr').textContent='Enter the amount collected.';return}
+      if(U.pend)delete U.pend[c.id];c.paid=true;c.payBy=g('method');(c.pays=c.pays||[]).push({at:Date.now(),amt,method:g('method'),due:dueOf(c),note:g('note')});U.collect=null;
+      U.flash=`$${amt} by ${g('method')} recorded for ${c.name}.`+(amt<amtOf(c)?` That is $${amtOf(c)-amt} less than the $${amtOf(c)} due, so check the balance with them.`:'');save();break}
+    case 'sched':{const j=jobById(form.dataset.id),c=cOf(j),d=g('date')||addDays(TODAY,1),tid=g('tid'),r=j.report;
+      const why=r.issue&&r.note?r.note:flags(r).join('; ')||'Follow-up visit',pf=j.fu&&j.fu.part?` Part: ${j.fu.part}${j.fu.ord?' ('+j.fu.ord+')':''}.`:'';
+      const nj={id:'j'+Date.now(),cid:c.id,date:d,tid:null,status:'scheduled',order:99,type:g('type'),details:`Follow-up from the ${fmtDate(j.date)} visit: ${why}${pf}`,from:j.id};S.jobs.push(nj);
+      if(tid==='auto'){if(!autoAssign(nj))U.flash=`There are no techs to assign it to, so the visit is unassigned on the Board.`}
+      else if(tid)nj.tid=tid;
+      if(nj.tid)optimize(nj.tid,d);j.fu={...(j.fu||{}),s:'scheduled',at:Date.now(),date:d,jid:nj.id,by:whoAmI()};U.sched=null;
+      if(!U.flash)U.flash=`Visit for ${c.name} added to the Board for ${fmtDate(d)}${nj.tid?' with '+tech(nj.tid).name:''}.`;save();break}
+    case 'porder':{const j=jobById(form.dataset.id),part=g('part');if(!part){$('#poErr').textContent='Name the part that was ordered.';return}
+      j.fu={s:'ordered',at:Date.now(),part,ord:g('ord'),by:whoAmI()};U.porder=null;save();break}
+    case 'newwork':{const v=g('n');if(!v)return;if(S.work.some(x=>x.toLowerCase()===v.toLowerCase())){$('#wkErr').textContent='That item is already on the list.';return}S.work.push(v);save();break}
+    case 'newchem':{const v=g('n');if(!v)return;if(S.chems.some(x=>x.toLowerCase()===v.toLowerCase())){$('#chErr').textContent=v+' is already on the list.';return}S.chems.push(v);save();break}
+    case 'addjob':{const j={id:'j'+Date.now(),cid:g('cid'),date:g('date')||U.date,tid:null,status:'scheduled',order:99,type:g('type'),details:g('details'),urgent:!!f.get('urgent')},tid=g('tid');S.jobs.push(j);
+      if(tid==='auto'){if(!autoAssign(j))U.flash=`There are no techs to assign it to, so the job is unassigned.`}
+      else if(tid)j.tid=tid;
+      if(j.tid)optimize(j.tid,j.date);U.date=j.date;save();break}
+  }
+  render();
+});
+function tick(){
+  if(!S||!S.session)return;const now=Date.now();
+  for(const j of S.jobs){if(!filling(j))continue;const f=j.fill,left=f.start+f.mins*6e4-now;
+    const txt=left>0?`${Math.floor(left/6e4)}:${pad(Math.floor(left/1e3)%60)} until full`:`full ${Math.floor(-left/6e4)} min ago`;
+    document.querySelectorAll(`[data-fill="${j.id}"]`).forEach(e=>e.textContent=txt);
+    if(j.tid!==me())continue;
+    if(!f.alarmed&&left<=f.warn*6e4){f.alarmed=true;f.ring=true;save();render();return}
+    if(f.ring&&Math.floor(now/1e3)%4===0){beep();try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}}
+}
+setInterval(tick,1000);
+S=load();if(!S)seed();rollBills();render();
+}
+</script></body></html>
