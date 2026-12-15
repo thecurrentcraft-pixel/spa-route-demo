@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Spa Route Interactive Demo | Lakeside Spa Care</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='3' y='11' width='22' height='12' rx='4' fill='%2322b8c6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -18,6 +19,7 @@
 --map:light-dark(#e9f3f2,#0f2125);--street:light-dark(#d0e1e0,#1c3539);--lake:light-dark(#bfe2e9,#143c46)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none !important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,Manrope,sans-serif;line-height:1.08;margin:0 0 .3em;text-wrap:balance;font-weight:700}
 h1{font-size:clamp(28px,4vw,40px)}h2{font-size:24px}h3{font-size:18px}
@@ -151,6 +153,13 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font
 @media(max-width:600px){.phone{grid-template-columns:minmax(0,1fr)}}
 .foot{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 .pickmap{cursor:crosshair}
+.pcards{display:grid;gap:10px}
+.pcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);display:grid;gap:8px}
+.pform{display:grid;gap:10px}
+.sug{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:space-between;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.sug .sms{margin-top:6px}
+.planbox{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+@media(max-width:600px){.pcard .job{grid-template-columns:minmax(0,1fr)}.sug .row{width:100%}}
 @media(max-width:900px){.split,.cols,.login{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.chem{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
@@ -180,7 +189,7 @@ const TYPEPH={'Regular maintenance':'regular maintenance visit','Repair':'repair
 const TESTS=[['ph','phv','pH'],['sanr','sanv','Sanitizer'],['alk','alkv','Alkalinity']];
 const autoRate=(v,[a,b])=>{v=+v;const m=(b-a)/2;return v<a-m?'Very low':v<a?'Low':v<=b?'OK':v<=b+m?'High':'Very high'};
 const endP=s=>s+(/[.!?]$/.test(s)?'':'.');
-const KEY='spa-route-proto-v10';
+const KEY='spa-route-proto-v11';
 const isTrainee=()=>{if(!S.session||S.session.role!=='tech')return false;const t=tech(S.session.tid);return !!(t&&(t.trainer||t.tier===1))};
 const TUBS=['Cal Spas','Jacuzzi','Sundance','Hot Spring','Bullfrog','Master Spas','Caldera','Coleman','Other'];
 const brandOf=c=>TUBS.find(b=>b!=='Other'&&(c.tub||'').toLowerCase().includes(b.toLowerCase()))||'';
@@ -256,7 +265,13 @@ function seed(){
   ['Mia Torres','(612) 555-0277','12 Creek Ln',5.9,9.3,'No gate','Deck, Caldera Cantabria','Weekly',35,4,''],['Paul Novak','(612) 555-0288','808 Summit Ave',10.1,3.4,'Knock first','Patio, Sundance Altamar','Biweekly',59,6,''],
   ['Zoe Hart','(612) 555-0299','71 Mill Rd',0.9,1.5,'Code 7100','Back deck, Jacuzzi J-235','One-time',149,0,'Moving in, first service'],['Sean Kelly','(612) 555-0300','230 Oak Hollow',13.1,5.9,'Side gate','Patio, Hot Spring Vanguard','Monthly',89,9,'']];
   S={biz:'Lakeside Spa Care',session:null,chems:[...CHEMS],work:[...WORK],
-    plans:[{id:'p1',name:'Weekly',price:35,cycle:'Weekly'},{id:'p2',name:'Biweekly',price:59,cycle:'Every 2 weeks'},{id:'p3',name:'Monthly',price:89,cycle:'Monthly'},{id:'p4',name:'One-time',price:149,cycle:'One-time'}],
+    plans:[
+      {id:'p1',name:'Weekly',price:35,cycle:'Weekly',includes:'Weekly water test and balance, filter clean, and cover check.',visitMode:'weekly',visitDays:7,drain:false,drainMonths:3},
+      {id:'p2',name:'Biweekly',price:59,cycle:'Every 2 weeks',includes:'Water test and balance, filter clean, and cover check every 2 weeks.',visitMode:'biweekly',visitDays:14,drain:false,drainMonths:3},
+      {id:'p3',name:'Monthly',price:89,cycle:'Monthly',includes:'Monthly water test and balance, filter clean, and a shell wipe-down.',visitMode:'monthly',visitDays:30,drain:false,drainMonths:3},
+      {id:'p4',name:'One-time',price:149,cycle:'One-time',includes:'A single full service visit. No automatic return visits.',visitMode:'none',visitDays:0,drain:false,drainMonths:3},
+      {id:'p5',name:'Monthly Plus',price:119,cycle:'Monthly',includes:'Monthly water care, plus a drain and clean every 3 months.',visitMode:'monthly',visitDays:30,drain:true,drainMonths:3},
+      {id:'p6',name:'Complete Care',price:149,cycle:'Monthly',includes:'Weekly water care, plus a drain and clean every 3 months.',visitMode:'weekly',visitDays:7,drain:true,drainMonths:3}],
     techs:[{id:'t1',name:'Jake Romero',pin:'1111',color:'#1c74d4',tier:3},{id:'t2',name:'Maria Lopez',pin:'2222',color:'#2a9148',tier:2},{id:'t3',name:'Dev Patel',pin:'3333',color:'#c2185b',tier:2},{id:'t4',name:'Sam Okafor',pin:'4444',color:'#7c4dff',tier:1,trainer:'t1'},{id:'mgr',name:'Manager',color:'#d97706',isMgr:true}],
     customers:C.map((a,i)=>({id:'c'+(i+1),name:a[0],phone:a[1],addr:a[2],x:a[3],y:a[4],gate:a[5],tub:a[6],plan:a[7],price:a[8],nextBill:a[7]==='One-time'?'':addDays(TODAY,a[9]),notes:a[10],san:a[11]||'Chlorine'})),
     jobs:[],msgs:[]};
@@ -285,20 +300,8 @@ function seed(){
         finish(j,r,+at)})}
     if(off===-2){const j={id:'j'+n++,cid:'c19',tid:'mgr',date,status:'scheduled',order:0,type:'Repair',details:'Heater not firing.',urgent:true};S.jobs.push(j);const at=pd(date);at.setHours(16,20);
       finish(j,{ph:'OK',phv:'',san:'Chlorine',sanr:'OK',sanv:'',alk:'OK',alkv:'',level:'OK',clean:'Clean',filter:'Deep cleaned',cover:'Good',chems:[],cnote:'Replaced the heater pressure switch; it should hold temperature now.',issue:false,note:'',crewIds:[]},+at)}}
-  // a week of scheduled work ahead; two days out is a deliberately messy busy day to try Re-optimize all on
-  const FDT={'Repair':['Customer reports a jet that stopped working. Bring a jet insert kit.','Topside panel shows an error intermittently. Check wiring and sensor.'],'Winterize':['Customer leaving for the season. Blow out lines, add antifreeze, lock the cover.'],'Drain & clean':['Quarterly drain. Purge lines, scrub shell, refill and balance.']};
-  for(const off of [1,3,4,5,6,7]){const date=addDays(TODAY,off),used=new Set();
-    for(const tid of ['t1','t2','t3']){const want=5+Math.floor(rnd()*3),ids=[];
-      for(const i of [...REG[tid],...Array.from({length:30},(_,k)=>k+1)]){if(ids.length>=want)break;if(!used.has(i)){ids.push(i);used.add(i)}}
-      for(const ci of ids){const type=rnd()<.75?'Regular maintenance':pick(['Repair','Drain & clean','Winterize']);
-        S.jobs.push({id:'j'+n++,cid:'c'+ci,tid,date,status:'scheduled',order:99,type,details:FDT[type]?pick(FDT[type]):''})}
-      optimize(tid,date)}
-    if(off===1){const left=Array.from({length:30},(_,k)=>k+1).find(i=>!used.has(i));if(left)S.jobs.push({id:'j'+n++,cid:'c'+left,tid:null,date,status:'scheduled',order:99,type:'Repair',details:'New call: tub not heating. Needs someone assigned.'})}}
-  {const date=addDays(TODAY,2),ids=Array.from({length:30},(_,k)=>k+1);for(let i=ids.length-1;i>0;i--){const r=Math.floor(rnd()*(i+1));[ids[i],ids[r]]=[ids[r],ids[i]]}
-    const DR=new Set([ids[0],ids[3],ids[6],ids[9]]);// all four drains land on Jake
-    ids.forEach((ci,k)=>{const tid=k>=27?null:['t1','t2','t3'][k%3],type=DR.has(ci)?'Drain & clean':rnd()<.85?'Regular maintenance':pick(['Repair','Winterize']);
-      S.jobs.push({id:'j'+n++,cid:'c'+ci,tid,date,status:'scheduled',order:99,type,details:k>=27?'New call from this morning. Needs someone assigned.':FDT[type]?pick(FDT[type]):''})});
-    ['t1','t2','t3'].forEach(t=>optimize(t,date))}
+  // future maintenance comes from each customer's plan (see tunePlans); keep a couple of one-off calls
+  S.seq=n;
   const LOG={c14:['Manager',-2,'Customer says the water turned green after a party last weekend. Wants to go monthly if this clean goes well.'],c1:['Jake Romero',-3,'Dog slips out if the side gate is left open. Latch it behind you.'],
     c19:['Manager',-2,'Heater pressure switch replaced on the emergency call. Check it is holding temperature.'],c12:['Maria Lopez',-2,'Jet pump was loud on the last visit, customer is aware a repair may be needed.'],c7:['Dev Patel',-1,'Indoor tub: put down the floor mat, customer is particular about the hardwood.']};
   for(const[cid,[by,off,text]]of Object.entries(LOG)){const at=pd(addDays(TODAY,off));at.setHours(17,5);cById(cid).log=[{at:+at,by,text}]}
@@ -318,7 +321,34 @@ function seed(){
   {const PARTS=['Filter cartridge','Cover strap kit','Jet insert','Heater element'];let k=0;
   for(const j of S.jobs.filter(j=>j.status==='done'&&j.date<addDays(TODAY,-1)&&repCat(j)!=='ok').sort((a,b)=>a.doneAt-b.doneAt)){const s=['done','done','ordered','declined','done',null][k%6],at=j.doneAt+864e5;
     if(s)j.fu={s,at,by:'Manager',...(s==='ordered'?{part:PARTS[k%4]+' for '+tubModel(cOf(j)),ord:'SpaDepot #'+(55100+k)}:{})};if(s==='done'&&k%3===0)j.arch=at;k++}}
+  tunePlans();
+  ensureRecurring();
+  S.ready=true;
   save();
+}
+function tunePlans(){
+  const setPlan=(id,name)=>{const c=cById(id),p=S.plans.find(x=>x.name===name);if(!c||!p)return;c.plan=p.name;c.price=p.price;c.visitMode='';};
+  setPlan('c6','Complete Care');setPlan('c16','Complete Care');setPlan('c22','Complete Care');
+  setPlan('c21','Monthly Plus');setPlan('c24','Monthly Plus');
+  const onToday=new Set(S.jobs.filter(j=>j.date===TODAY&&(j.type||'Regular maintenance')==='Regular maintenance').map(j=>j.cid));
+  const anchorAt=(id,step,phase)=>{const c=cById(id);if(!c)return;c.visitAnchor=onToday.has(id)?TODAY:addDays(TODAY,phase-step)};
+  [['c6',7,1],['c16',7,2],['c22',7,4],['c2',7,3],['c11',7,5],['c27',7,2]].forEach(([id,step,phase])=>anchorAt(id,step,phase));
+  [['c3',14,2],['c8',14,5],['c13',14,3],['c18',14,6],['c23',14,4],['c28',14,2]].forEach(([id,step,phase])=>anchorAt(id,step,phase));
+  const monthly=['c1','c4','c7','c10','c12','c15','c17','c19','c21','c24','c26','c30'];
+  monthly.forEach((id,i)=>{const c=cById(id);if(!c)return;const off=onToday.has(id)?30:[3,6,10,13,17,20,24,28][i%8];c.visitAnchor=addMonths(addDays(TODAY,off),-1)});
+  const clearDrain=ids=>{for(const id of ids)for(const j of S.jobs)if(j.cid===id&&j.type==='Drain & clean')j.type='Regular maintenance'};
+  clearDrain(['c6','c16','c22','c21','c24','c1','c7','c17','c12']);
+  cById('c6').drainAnchor=addMonths(addDays(TODAY,4),-3);
+  cById('c16').drainAnchor=addMonths(addDays(TODAY,6),-3);
+  cById('c22').drainAnchor=addMonths(addDays(TODAY,11),-3);
+  cById('c21').drainAnchor=addMonths(addDays(TODAY,5),-3);
+  cById('c24').drainAnchor=addMonths(addDays(TODAY,20),-3);
+  [['c1',-110],['c7',-100],['c17',-96],['c12',-125]].forEach(([id,off])=>{cById(id).drainAnchor=addDays(TODAY,off)});
+  [['c2',-40],['c3',-36],['c11',-20],['c4',-25],['c8',-50]].forEach(([id,off])=>{const c=cById(id);if(!lastDrainDate(c)||lastDrainDate(c)<addDays(TODAY,-80))c.drainAnchor=addDays(TODAY,off)});
+  for(const c of S.customers){if(c.visitMode==null)c.visitMode='';if(!c.skip)c.skip=[]}
+  const rep={id:nextId(),cid:'c30',date:addDays(TODAY,1),tid:'t2',status:'scheduled',order:99,type:'Repair',details:'Jet pump is still loud. Recheck the bearings and quote a replacement if it has gotten worse.'};
+  S.jobs.push(rep);optimize('t2',rep.date);
+  S.jobs.push({id:nextId(),cid:'c14',date:addDays(TODAY,2),tid:null,status:'scheduled',order:99,type:'Repair',details:'New call: tub not heating. Needs someone assigned.'});
 }
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.jobs)return v}catch(e){}return null}
 
@@ -394,7 +424,169 @@ const flags=r=>{const f=[],add=(l,k,v)=>{if(r[k]&&r[k]!=='OK')f.push(`${l} ${r[k
   if(r.level&&!['OK','Drained'].includes(r.level))f.push('Water level '+r.level.toLowerCase());if(r.filter==='Needs replacement')f.push('Filter needs replacement');
   if(r.cover==='Damaged')f.push('Cover damaged');if(r.clean==='Needs drain & refill')f.push('Needs drain & refill');return f};
 const CYCLES=['Weekly','Every 2 weeks','Monthly','Quarterly','Yearly','One-time'];
+const FREQ_OPTS=[['weekly','Weekly'],['biweekly','Every 2 weeks'],['monthly','Monthly'],['custom','Custom interval'],['none','No automatic visits']];
+const VISIT_HORIZON=42,DRAIN_HORIZON=100;
 const planOf=c=>S.plans.find(p=>p.name===c.plan);const isOnce=c=>(planOf(c)?.cycle||c.plan)==='One-time';
+function freqSpec(mode,days){
+  mode=mode||'none';
+  if(mode==='weekly')return{mode,days:7};
+  if(mode==='biweekly')return{mode,days:14};
+  if(mode==='monthly')return{mode,days:30};
+  if(mode==='custom')return{mode,days:Math.min(365,Math.max(1,+days||14))};
+  return{mode:'none',days:0};
+}
+function custFreq(c){
+  if(c.visitMode)return freqSpec(c.visitMode,c.visitDays);
+  const p=planOf(c);return p?freqSpec(p.visitMode,p.visitDays):freqSpec('none');
+}
+function custDrain(c){const p=planOf(c);if(!p||!p.drain)return null;return{months:Math.max(1,+p.drainMonths||3)};}
+function freqText(p){
+  if(!p)return'No automatic visits';
+  const s=freqSpec(p.visitMode,p.visitDays);
+  if(s.mode==='none')return'No automatic visits';
+  if(s.mode==='weekly')return'Visits weekly';
+  if(s.mode==='biweekly')return'Visits every 2 weeks';
+  if(s.mode==='monthly')return'Visits monthly';
+  return`Visits every ${s.days} days`;
+}
+function freqPhrase(s){
+  if(s.mode==='weekly')return'every week';
+  if(s.mode==='biweekly')return'every 2 weeks';
+  if(s.mode==='monthly')return'every month';
+  if(s.mode==='custom')return`every ${s.days} days`;
+  return'as scheduled';
+}
+function drainText(p){if(!p||!p.drain)return'No drain & clean included';const n=+p.drainMonths||3;return`Drain & clean every ${n} month${n===1?'':'s'}`;}
+function cycleShort(cy){return{Weekly:'weekly','Every 2 weeks':'every 2 weeks',Monthly:'monthly',Quarterly:'quarterly',Yearly:'yearly','One-time':'once'}[cy]||String(cy||'').toLowerCase();}
+function cyclePhrase(cy){return{Weekly:'a week','Every 2 weeks':'every 2 weeks',Monthly:'a month',Quarterly:'a quarter',Yearly:'a year'}[cy]||'';}
+function stepDate(d,spec){return spec.mode==='monthly'?addMonths(d,1):addDays(d,Math.max(1,spec.days));}
+function addMonths(s,n){const t=pd(s),day=t.getDate();t.setDate(1);t.setMonth(t.getMonth()+n);t.setDate(Math.min(day,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()));return ymd(t);}
+function nextId(){let m=+S.seq||0;for(const j of S.jobs){const x=/^j(\d+)$/.exec(j.id);if(x&&+x[1]<1e12)m=Math.max(m,+x[1])}S.seq=m+1;return'j'+S.seq;}
+function visitDates(c,spec){
+  if(!spec||spec.mode==='none'||(!spec.days&&spec.mode!=='monthly'))return[];
+  const base=c.visitAnchor||addDays(TODAY,spec.mode==='monthly'?-30:-(spec.days||7));
+  const until=addDays(TODAY,VISIT_HORIZON),out=[];let d=base,g=0;
+  while(d<=TODAY&&g++<90)d=stepDate(d,spec);
+  const minGap=spec.mode==='monthly'?25:spec.days;
+  while(d<=until&&g++<90){
+    const close=S.jobs.some(j=>{if(j.cid!==c.id||j.auto||j.date<TODAY||j.date>=d)return false;if((j.type||'Regular maintenance')!=='Regular maintenance')return false;const dist=Math.round((pd(d)-pd(j.date))/864e5);return dist>0&&dist<minGap});
+    if(!close)out.push(d);
+    d=stepDate(d,spec);
+  }
+  return out;
+}
+function lastDrainDate(c){
+  const done=S.jobs.filter(j=>j.cid===c.id&&j.status==='done'&&j.type==='Drain & clean').map(j=>j.date).sort().pop()||'';
+  const a=c.drainAnchor||'';if(done&&a)return done>a?done:a;return done||a||'';
+}
+function drainDate(c){
+  const cfg=custDrain(c);if(!cfg)return null;
+  const base=lastDrainDate(c);
+  let next=base?addMonths(base,cfg.months):addMonths(TODAY,cfg.months);
+  if(next<=TODAY){const ex=S.jobs.find(j=>j.cid===c.id&&j.auto==='drain'&&j.status!=='done'&&j.date>TODAY&&!j.arrived);if(ex)return ex.date;next=addDays(TODAY,2)}
+  if(next>addDays(TODAY,DRAIN_HORIZON))return null;return next;
+}
+function ensureCustomer(c){
+  if(!c)return;const spec=custFreq(c),skip=new Set(c.skip||[]);
+  const want=new Set(visitDates(c,spec).filter(d=>!skip.has('visit|'+d)));
+  const rawDrain=custDrain(c)?drainDate(c):null,drain=rawDrain&&!skip.has('drain|'+rawDrain)?rawDrain:null;
+  if(drain)want.delete(drain);
+  const opt=new Set(),drop=j=>{if(j.tid)opt.add(j.tid+'|'+j.date);S.jobs=S.jobs.filter(x=>x!==j)};
+  for(const j of S.jobs.filter(j=>j.cid===c.id&&j.auto==='visit'&&j.date>TODAY&&j.status!=='done'&&!j.arrived&&!filling(j))){
+    if(want.has(j.date))want.delete(j.date);else drop(j)}
+  for(const d of [...want])if(S.jobs.some(j=>j.cid===c.id&&j.date===d&&j.status!=='done'&&(j.type||'Regular maintenance')==='Regular maintenance'))want.delete(d);
+  const p=planOf(c);
+  for(const d of want){
+    const j={id:nextId(),cid:c.id,date:d,tid:null,status:'scheduled',order:99,type:'Regular maintenance',urgent:false,auto:'visit',
+      details:`Recurring visit (${freqPhrase(spec)}) on the ${p?p.name:c.plan} plan.`};
+    S.jobs.push(j);autoAssign(j);if(j.tid)opt.add(j.tid+'|'+d)}
+  let kept=false;
+  for(const j of S.jobs.filter(j=>j.cid===c.id&&j.auto==='drain'&&j.date>TODAY&&j.status!=='done'&&!j.arrived&&!filling(j))){
+    if(drain&&j.date===drain)kept=true;else drop(j)}
+  const manual=S.jobs.some(j=>j.cid===c.id&&j.type==='Drain & clean'&&j.status!=='done'&&j.date>=TODAY&&j.auto!=='drain');
+  if(drain&&!kept&&!manual){
+    const months=custDrain(c).months;
+    const j={id:nextId(),cid:c.id,date:drain,tid:null,status:'scheduled',order:99,type:'Drain & clean',urgent:false,auto:'drain',
+      details:`Drain and clean every ${months} month${months===1?'':'s'}, included on the ${p?p.name:c.plan} plan. Purge lines, scrub the shell, refill and balance.`};
+    S.jobs.push(j);autoAssign(j);if(j.tid)opt.add(j.tid+'|'+drain)}
+  for(const key of opt){const i=key.indexOf('|');optimize(key.slice(0,i),key.slice(i+1))}
+}
+function ensureRecurring(){if(!S||!S.customers)return;for(const c of S.customers)ensureCustomer(c)}
+function setCustomerPlan(c,name){
+  const p=S.plans.find(x=>x.name===name);if(!p||!c)return;
+  c.plan=p.name;c.price=+p.price||0;c.visitMode='';c.skip=[];
+  if(!c.visitAnchor)c.visitAnchor=TODAY;
+  if(p.drain&&!lastDrainDate(c))c.drainAnchor=c.drainAnchor||TODAY;
+  if(p.cycle==='One-time')c.nextBill='';
+  else if(!c.nextBill)c.nextBill=nextCycle(TODAY,p.cycle);
+  ensureCustomer(c);
+}
+function noteCadence(j){
+  if(!S.ready)return;const c=cOf(j);if(!c)return;
+  if(j.type==='Drain & clean'){if(!c.drainAnchor||j.date>=c.drainAnchor)c.drainAnchor=j.date}
+  else if((j.type||'Regular maintenance')==='Regular maintenance'){if(!c.visitAnchor||j.date>=c.visitAnchor)c.visitAnchor=j.date}
+  ensureCustomer(c);
+}
+function drainInfo(c){
+  const interval=(custDrain(c)||{months:3}).months,last=lastDrainDate(c);
+  const scheduled=S.jobs.find(j=>j.cid===c.id&&j.type==='Drain & clean'&&j.status!=='done'&&j.date>=TODAY);
+  if(!last)return{last:'',scheduled,due:false,overdue:false,days:null,next:scheduled?scheduled.date:''};
+  const next=addMonths(last,interval),overdue=next<TODAY,soon=next<=addDays(TODAY,14);
+  return{last,scheduled,due:!scheduled&&(overdue||soon),overdue:!scheduled&&overdue,days:daysTo(next),next};
+}
+function upgradeTarget(c){
+  const cur=planOf(c),order={none:0,custom:1,monthly:1,biweekly:2,weekly:3};
+  const recurring=()=>S.plans.filter(p=>p.visitMode&&p.visitMode!=='none').sort((a,b)=>a.price-b.price)[0]||null;
+  if(!cur||cur.visitMode==='none'||isOnce(c))return S.plans.find(p=>p.name==='Monthly'&&p.visitMode==='monthly')||recurring();
+  if(cur.drain)return null;
+  const same=S.plans.find(p=>p.id!==cur.id&&p.drain&&p.visitMode===cur.visitMode);
+  if(same)return same;
+  const ups=S.plans.filter(p=>p.id!==cur.id&&p.drain&&(order[p.visitMode]||0)>=(order[cur.visitMode]||0));
+  ups.sort((a,b)=>(order[a.visitMode]-order[b.visitMode])||a.price-b.price);
+  return ups[0]||null;
+}
+function suggestion(c){
+  if(!c)return null;const info=drainInfo(c);
+  if(info.due)return{kind:'drain',label:info.overdue?'Suggested: drain & clean overdue':'Suggested: drain & clean due',info};
+  const target=upgradeTarget(c),cur=planOf(c);
+  if(!target||(cur&&target.id===cur.id))return null;
+  if((!cur||cur.visitMode==='none'||isOnce(c))&&!histOf(c.id).length)return null;
+  return{kind:'upgrade',label:'Suggest upgrade to '+target.name,target,info};
+}
+function sugReason(c,sug){
+  if(sug.kind==='drain'){
+    const days=sug.info.last?Math.round((pd(TODAY)-pd(sug.info.last))/864e5):null;
+    const ago=days==null?'No drain and clean on file.':`Last drain and clean was ${fmtDate(sug.info.last)} (${days} days ago).`;
+    const how=planOf(c)&&planOf(c).drain?'The plan includes one, and the next visit is ready to schedule.':'The '+c.plan+' plan does not include a drain and clean, so this would be its own visit.';
+    return ago+' '+how;
+  }
+  const t=sug.target;return`${c.plan} does not include what ${t.name} does. ${freqText(t)}. ${drainText(t)}.`;
+}
+function sugText(c,sug){
+  const first=c.name.split(/[ &]/)[0];
+  if(sug.kind==='drain'){
+    const months=sug.info.last?Math.max(1,Math.round((pd(TODAY)-pd(sug.info.last))/864e5/30)):3;
+    const when=sug.info.last?`It's been about ${months} month${months===1?'':'s'} since we drained and cleaned your hot tub.`:'A drain and clean keeps the water clearer and easier to balance.';
+    return`Hi ${first}, this is ${S.biz}. ${when} We can purge the lines, scrub the shell, refill and balance it on a day that works for you. Reply if you'd like us to schedule it.`;
+  }
+  const t=sug.target,cur=planOf(c),bill=t.cycle==='One-time'?`$${t.price}`:`$${t.price} ${cyclePhrase(t.cycle)}`;
+  const now=cur?`You're on the ${cur.name} plan${c.price?` at $${c.price}${cyclePhrase(cur.cycle)?' '+cyclePhrase(cur.cycle):''}`:''}. `:'';
+  const extra=t.drain?`It includes visits ${freqPhrase(freqSpec(t.visitMode,t.visitDays))} and a drain and clean every ${t.drainMonths||3} months.`:`It includes visits ${freqPhrase(freqSpec(t.visitMode,t.visitDays))}.`;
+  return`Hi ${first}, this is ${S.biz}. ${now}Our ${t.name} plan is ${bill}. ${extra}${t.includes?' '+t.includes:''} Reply if you'd like to switch and we'll take care of it.`;
+}
+function normalize(){
+  if(!S||!S.plans)return;
+  const legacy={Weekly:'weekly','Every 2 weeks':'biweekly',Biweekly:'biweekly',Monthly:'monthly',Quarterly:'custom',Yearly:'custom','One-time':'none'};
+  for(const p of S.plans){
+    if(!p.visitMode)p.visitMode=legacy[p.cycle]||legacy[p.name]||'none';
+    if(p.visitDays==null)p.visitDays={weekly:7,biweekly:14,monthly:30,custom:p.cycle==='Yearly'?365:90}[p.visitMode]||0;
+    if(p.includes==null)p.includes='';
+    if(p.drain==null)p.drain=false;
+    if(!p.drainMonths)p.drainMonths=3;
+  }
+  for(const c of S.customers||[]){if(c.visitMode==null)c.visitMode='';if(!c.pays)c.pays=[];if(!('paid' in c))c.paid=false;if(!c.skip)c.skip=[]}
+  ensureRecurring();save();
+}
 const billLine=c=>isOnce(c)?`This was a one-time service ($${c.price})${c.paid?', paid in full. Thank you!':'.'} Let us know if you'd like to set up regular service.`:`Your ${c.plan} plan ($${c.price}) renews on ${fmtDate(c.nextBill)}${c.paid?', and your payment for it is already in. Thank you!':'.'}`;
 const PAYBY=['Card','Cash','Check','Venmo','Zelle','Other'];
 const nextCycle=(d,cy)=>{const t=pd(d);if(cy==='Weekly')t.setDate(t.getDate()+7);else if(cy==='Every 2 weeks')t.setDate(t.getDate()+14);else{const add=cy==='Quarterly'?3:cy==='Yearly'?12:1,day=t.getDate();t.setDate(1);t.setMonth(t.getMonth()+add);t.setDate(Math.min(day,new Date(t.getFullYear(),t.getMonth()+1,0).getDate()))}return ymd(t)};
@@ -434,6 +626,7 @@ function finish(j,r,at){
   const c=cOf(j),t=tech(j.tid),f=flags(r);
   S.msgs.push({at,to:c.name,phone:c.phone,kind:'Customer message',body:smsText(j,r,at),jid:j.id});
   S.msgs.push({at,to:'Manager',phone:'',kind:'Manager alert',body:`${t.name}${crewNames(r).length?' (with trainee '+crewNames(r).join(', ')+')':''} completed ${j.type||'Regular maintenance'} for ${c.name}, ${c.addr}. Hot tub: ${tubModel(c)}. `+(f.length?'Out of range: '+f.join('; ')+'. ':'All readings in range. ')+(r.issue?'Issue reported: '+r.note:'No issues reported.')+(r.tnote?' Trainee notes: '+r.tnote:'')});
+  noteCadence(j);
 }
 const gmaps=(js,here)=>{const a=s=>s+', '+TOWN,st=js.map(j=>a(cOf(j).addr));const q=new URLSearchParams({api:'1',travelmode:'driving'});if(!here)q.set('origin',a(SHOP.addr));q.set('destination',st.length?st[st.length-1]:a(SHOP.addr));if(st.length>1)q.set('waypoints',st.slice(0,-1).join('|'));return 'https://www.google.com/maps/dir/?'+q};
 const gmap1=c=>'https://www.google.com/maps/dir/?'+new URLSearchParams({api:'1',destination:c.addr+', '+TOWN});
@@ -493,7 +686,7 @@ const footHTML=()=>`<footer class="band foot"><div class="in">${U.phone?`<div cl
   <button class="btn sm" data-act="phone">${U.phone?'Hide phone instructions':'Test on your phone'}</button>
 <button class="btn ghost sm" data-act="reset">${U.reset?'Click again to erase and reload sample data':'Reset demo data'}</button></div></div></footer>`;
 const drawQR=()=>{const el=$('#qr');if(!el)return;if(window.QRCode){try{new QRCode(el,{text:APP_URL,width:168,height:168,colorDark:'#0b4f5c',colorLight:'#ffffff'})}catch(e){}}else el.textContent='Scan code unavailable here. Use the link instead.'};
-const typeTags=j=>`<span class="tag ${j.type&&j.type!=='Regular maintenance'?'aq':''}">${esc(j.type||'Regular maintenance')}</span>${j.urgent?' <span class="tag coral">Emergency</span>':''}${filling(j)?' <span class="tag aq">Filling</span>':''}`;
+const typeTags=j=>`<span class="tag ${j.type&&j.type!=='Regular maintenance'?'aq':''}">${esc(j.type||'Regular maintenance')}</span>${j.auto?' <span class="tag">Recurring</span>':''}${j.urgent?' <span class="tag coral">Emergency</span>':''}${filling(j)?' <span class="tag aq">Filling</span>':''}`;
 const fillBar=()=>S.jobs.filter(j=>j.tid===me()&&filling(j)).map(j=>`<div class="fillbar ${j.fill.ring?'ring':''}" id="fb-${j.id}"><span>${j.fill.ring?'<b>Alarm:</b> tub':'<b>Filling</b>'} at ${esc(cOf(j).addr)}: <span data-fill="${j.id}"></span></span>
   <span class="row"><button class="btn sm" style="background:#fff" data-act="open" data-id="${j.id}">Go to this stop</button><button class="btn ghost sm" data-act="stopalarm" data-id="${j.id}" ${j.fill.ring?'':'hidden'} data-alarm="${j.id}">Silence alarm</button></span></div>`).join('');
 function nearbyHTML(j){
@@ -533,25 +726,80 @@ function statsHTML(){
   ${ppl.map(t=>{const c=cv(t);return `<tr><td class="nw">${esc(nm(t))}</td>${days.map(d=>{const v=c.day[d]||0;return `<td class="num2" style="background:${v?`rgba(34,184,198,${(.12+.5*v/maxDay).toFixed(2)})`:'transparent'}">${v||''}</td>`}).join('')}<td class="num2"><b>${c.total}</b></td></tr>`}).join('')}</tbody></table></div>`:''}
   ${done.length?'':'<p class="mut">No completed jobs in this period.</p>'}</div></section>`;
 }
+function planForm(p){
+  const neu=!p;p=p||{name:'',price:99,cycle:'Monthly',includes:'',visitMode:'monthly',visitDays:14,drain:false,drainMonths:3};
+  return `<form class="panel pform" data-form="plan" data-id="${neu?'':p.id}"><h3 style="margin:0">${neu?'New service plan':'Edit '+esc(p.name)}</h3>
+  <div class="grid2"><label>Plan name<input name="name" value="${esc(p.name)}" placeholder="e.g. Complete Care" autocomplete="off"></label>
+  <label>Price ($)<input name="price" type="number" min="0" step="1" value="${esc(p.price)}"></label>
+  <label>Billing period<select name="cycle">${CYCLES.map(o=>`<option ${o===p.cycle?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
+  <label>Visit frequency<select name="visitMode">${FREQ_OPTS.map(([id,label])=>`<option value="${id}" ${p.visitMode===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label></div>
+  <label data-custom ${p.visitMode==='custom'?'':'hidden'}>Custom interval, in days<input name="visitDays" type="number" min="1" max="365" value="${esc(p.visitDays||14)}" style="max-width:160px"></label>
+  <label>What's included<textarea name="includes" placeholder="What the customer gets on this plan">${esc(p.includes||'')}</textarea></label>
+  <label class="chk"><input type="checkbox" name="drain" ${p.drain?'checked':''}> Include a drain &amp; clean on this plan</label>
+  <label data-drainmos ${p.drain?'':'hidden'}>Drain &amp; clean every how many months<input name="drainMonths" type="number" min="1" max="24" value="${esc(p.drainMonths||3)}" style="max-width:160px"></label>
+  <p class="small">Regular visits fill the Board for the next 6 weeks. A drain and clean is its own visit, separate from those. Saving a new frequency updates future visits and leaves finished jobs alone.</p>
+  <div class="row"><button class="btn">${neu?'Add plan':'Save plan'}</button><button type="button" class="btn ghost" data-act="cancelplan">Cancel</button></div><p class="err" id="plErr"></p></form>`;
+}
+function planCard(p){
+  const custs=S.customers.filter(c=>c.plan===p.name).sort((a,b)=>a.name.localeCompare(b.name));
+  const others=S.plans.filter(x=>x.id!==p.id);
+  return `<article class="pcard"><div class="toprow"><div><b style="font:700 18px Outfit,sans-serif">${esc(p.name)}</b><span class="small" style="display:block">$${esc(p.price)} · billed ${esc(cycleShort(p.cycle))} · ${esc(freqText(p))} · ${esc(drainText(p))}</span></div>
+  <div class="row"><button type="button" class="btn sm" data-act="editplan" data-id="${p.id}">Edit</button><button type="button" class="btn ghost sm" data-act="delplan" data-id="${p.id}">${U.rmPlan===p.id?'Click again to delete':'Delete'}</button></div></div>
+  <p style="margin:0">${p.includes?esc(p.includes):'<span class="mut">Nothing listed under included yet.</span>'}</p>
+  <details><summary class="small">${custs.length} customer${custs.length===1?'':'s'} on this plan</summary>
+  ${custs.length?`<ul class="jobs" style="margin-top:8px">${custs.map(c=>`<li class="job"><div><b>${esc(c.name)}</b><span class="small">${esc(c.addr)} · $${esc(c.price)}</span></div>
+  <div class="acts"><select data-ch="moveplan" data-id="${c.id}" aria-label="Plan for ${esc(c.name)}"><option value="${esc(p.name)}" selected>${esc(p.name)}</option>${others.map(o=>`<option value="${esc(o.name)}">${esc(o.name)}</option>`).join('')}</select></div></li>`).join('')}</ul>`:'<p class="small">No customers on this plan. You can delete it, or move someone here from another plan.</p>'}
+  </details></article>`;
+}
+function sugBox(c,sug){
+  const act=sug.kind==='drain'
+    ?`<button type="button" class="btn sm" data-act="schedsug" data-id="${c.id}">Schedule drain &amp; clean</button>`
+    :`<button type="button" class="btn sm" data-act="applysug" data-id="${c.id}">Move to ${esc(sug.target.name)}</button>`;
+  return `<div class="planbox"><span class="tag ${sug.kind==='drain'?'coral':'aq'}">${esc(sug.label)}</span>
+  <p style="margin:8px 0">${esc(sugReason(c,sug))}</p>
+  <div class="sms">${esc(sugText(c,sug))}</div>
+  <div class="row" style="margin-top:8px"><button type="button" class="btn ghost sm" data-act="copysug" data-id="${c.id}">Copy message</button>${act}</div></div>`;
+}
+function planPanel(c){
+  const p=planOf(c),spec=custFreq(c),sug=suggestion(c);
+  const upcoming=S.jobs.filter(j=>j.cid===c.id&&j.status!=='done'&&j.date>=TODAY).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  const modes=[['',p?'Same as the plan ('+freqText(p)+')':'Same as the plan'],...FREQ_OPTS];
+  return `<div class="q"><h3>Service plan</h3><div class="grid2">
+  <label>Plan<select data-ch="custplan" data-id="${c.id}" aria-label="Plan for ${esc(c.name)}">${S.plans.map(o=>`<option value="${esc(o.name)}" ${o.name===c.plan?'selected':''}>${esc(o.name)} · $${esc(o.price)}</option>`).join('')}${S.plans.some(o=>o.name===c.plan)?'':`<option selected>${esc(c.plan)}</option>`}</select></label>
+  <label>Visit frequency<select data-ch="custfreq" data-id="${c.id}">${modes.map(([id,label])=>`<option value="${id}" ${(c.visitMode||'')===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label></div>
+  ${(c.visitMode==='custom')?`<label style="margin-top:8px">Custom interval, in days<input data-ch="custdays" data-id="${c.id}" type="number" min="1" max="365" value="${esc(c.visitDays||14)}" style="max-width:160px"></label>`:''}
+  <p class="small" style="margin:8px 0 0">${p?`${esc(freqText(p))}. ${esc(drainText(p))}. ${esc(p.includes||'No included items listed.')}`:'This name is not a plan in Settings.'} ${spec.mode==='none'?'No automatic visits.':`On the schedule: ${esc(freqPhrase(spec))}.`} Account price $${esc(c.price)}.</p>
+  ${upcoming.length?`<p style="margin:8px 0 0"><b>Upcoming:</b> ${upcoming.map(j=>`${esc(fmtDate(j.date))} ${esc((j.type||'Regular maintenance').toLowerCase())}${j.auto?' · recurring':''}`).join(' · ')}</p>`:'<p class="small">No upcoming visits on the Board.</p>'}
+  ${sug?sugBox(c,sug):'<p class="okline" style="margin-top:8px">No plan suggestion right now.</p>'}</div>`;
+}
+function sugList(){
+  const items=S.customers.map(c=>({c,s:suggestion(c)})).filter(x=>x.s).sort((a,b)=>(a.s.kind===b.s.kind?0:a.s.kind==='drain'?-1:1)||a.c.name.localeCompare(b.c.name));
+  if(!items.length)return'';
+  const row=(x,i)=>`<div class="sug"><div style="flex:1;min-width:min(100%,240px)"><b>${esc(x.c.name)}</b> <span class="mut nw">$${esc(x.c.price)} ${esc(x.c.plan)}</span> <span class="tag ${x.s.kind==='drain'?'coral':'aq'}">${esc(x.s.label)}</span>
+  <span class="small" style="display:block">${esc(sugReason(x.c,x.s))}</span>
+  <details ${i===0?'open':''}><summary class="small">Message to copy</summary><div class="sms">${esc(sugText(x.c,x.s))}</div></details></div>
+  <div class="row">${x.s.kind==='drain'?`<button type="button" class="btn sm" data-act="schedsug" data-id="${x.c.id}">Schedule drain &amp; clean</button>`:`<button type="button" class="btn sm" data-act="applysug" data-id="${x.c.id}">Move to ${esc(x.s.target.name)}</button>`}<button type="button" class="btn ghost sm" data-act="copysug" data-id="${x.c.id}">Copy message</button><button type="button" class="btn ghost sm" data-act="hist" data-id="${x.c.id}">Profile</button></div></div>`;
+  const grp=(title,list,note)=>list.length?`<h3 class="bgrp">${esc(title)} <span class="mut">${list.length}</span></h3><p class="small" style="margin:0">${esc(note)}</p>${list.map((x,i)=>row(x,i)).join('')}`:'';
+  const drains=items.filter(x=>x.s.kind==='drain'),ups=items.filter(x=>x.s.kind==='upgrade');
+  return `<div class="panel" id="suggestions" style="margin-bottom:16px"><h2 style="margin:0">Suggestions</h2><p class="small">One note per customer: a drain and clean that is due, or a plan that adds something they do not have. Nothing is sent until you copy the message.</p>
+  ${grp('Drain and clean',drains,'Due or overdue, and not already on the Board.')}
+  ${grp('Plan upgrades',ups,'A higher plan adds regular visits or a drain and clean.')}</div>`;
+}
 function setHTML(){
   const tierSel=(v,attrs)=>`<select ${attrs}>${TIERS.map((n,i)=>`<option value="${i+1}" ${i+1===(v||2)?'selected':''}>${n}</option>`).join('')}</select>`;
   const trSel=(t,attrs)=>`<select ${attrs}><option value="">Not in training</option>${staff().filter(o=>o!==t&&!o.trainer).map(o=>`<option value="${o.id}" ${t&&t.trainer===o.id?'selected':''}>Training with ${esc(o.name)}</option>`).join('')}</select>`;
-  const so=U.sopen=U.sopen||{},sec=(k,t,s)=>`<details class="panel sset" data-sec="${k}" ${so[k]?"open":""}><summary><span class="st"><b>${t}</b><span class="small">${s}</span></span></summary><div class="sbody">`;
+  const so=U.sopen=U.sopen||{};if(U.planEdit)so.plans=true;const sec=(k,t,s)=>`<details class="panel sset" data-sec="${k}" ${so[k]?"open":""}><summary><span class="st"><b>${t}</b><span class="small">${s}</span></span></summary><div class="sbody">`;
+  const editing=U.planEdit==='new'?null:S.plans.find(p=>p.id===U.planEdit);
   return `<section class="band top"><div class="in"><h1>Settings</h1><p>Employees and their tiers, service plans, the chemical list techs pick from, and the business name used in customer messages.</p></div></section>
-  <section class="band"><div class="in sets">${U.flash?`<div class="flash">${esc(U.flash)}</div>`:''}${sec('emp','Employees',`${staff().length} employees, tiers and trainees`)}
+  <section class="band"><div class="in sets">${U.flash?`<div class="flash${U.ok?' ok':''}">${esc(U.flash)}</div>`:''}${sec('emp','Employees',`${staff().length} employees, tiers and trainees`)}
   <p class="small">An employee in training rides along on their trainer's route: they sign in with their own PIN, see and work the trainer's stops, and get no jobs of their own.</p>
   <ul class="jobs">${staff().map(t=>`<li class="job"><span class="num" style="--c:${t.color}">${esc(t.name.charAt(0))}</span><div><b>${esc(t.name)}</b><span class="small">PIN ${esc(t.pin)} · ${S.jobs.filter(j=>j.tid===t.id&&j.date===TODAY).length} jobs today${traineesOf(t.id).length?' · training '+traineesOf(t.id).map(x=>esc(x.name)).join(', '):''}</span></div>
   <div class="acts">${tierSel(t.tier,`data-ch="tier" data-id="${t.id}" aria-label="Tier for ${esc(t.name)}"`)}${trSel(t,`data-ch="trainer" data-id="${t.id}" aria-label="Training for ${esc(t.name)}"`)}
   <button type="button" class="btn ghost sm" data-act="rmemp" data-id="${t.id}">${U.rmEmp===t.id?'Click again to remove':'Remove'}</button></div></li>`).join('')||'<li class="mut">No employees yet.</li>'}</ul>
   <form data-form="newemp" style="margin-top:16px"><h3>Add an employee</h3><div class="grid2"><label>Name<input name="name" autocomplete="off"></label><label>4-digit PIN<input name="pin" inputmode="numeric" maxlength="4" autocomplete="off"></label>
-  <label>Tier${tierSel(1,'name="tier"')}</label><label>Training${trSel(null,'name="trainer"')}</label></div><p class="err" id="empErr"></p><button class="btn">Add employee</button></form></div></details>${sec('plans','Service plans',`${S.plans.length} plans, prices and billing cycles`)}<p class="small">Edit a plan's name, price or billing cycle, or add a new one. The price here is the starting price for new customers; each customer keeps their own price, which you can change on their record. A plan can only be deleted once no customers are on it.</p>
-  <div class="scroll"><table><thead><tr><th>Plan name</th><th>Price ($)</th><th>Billing cycle</th><th class="num2">Customers</th><th></th></tr></thead><tbody>
-  ${S.plans.map(p=>{const n=S.customers.filter(c=>c.plan===p.name).length;return `<tr><td><input data-ch="plan" data-id="${p.id}" data-f="name" value="${esc(p.name)}" aria-label="Plan name" style="min-width:150px"></td>
-  <td><input data-ch="plan" data-id="${p.id}" data-f="price" type="number" min="0" value="${esc(p.price)}" aria-label="Plan price" style="max-width:110px"></td>
-  <td><select data-ch="plan" data-id="${p.id}" data-f="cycle" aria-label="Billing cycle">${CYCLES.map(o=>`<option ${o===p.cycle?'selected':''}>${o}</option>`).join('')}</select></td>
-  <td class="num2">${n}</td><td><button type="button" class="btn ghost sm" data-act="delplan" data-id="${p.id}">${U.rmPlan===p.id?'Click again to delete':'Delete'}</button></td></tr>`}).join('')}</tbody></table></div>
-  <form data-form="newplan" class="row" style="margin-top:14px;align-items:flex-end"><label>New plan name<input name="name" placeholder="e.g. Seasonal opening" style="min-width:200px"></label><label>Price ($)<input name="price" type="number" min="0" value="99" style="max-width:110px"></label>
-  <label>Billing cycle<select name="cycle">${CYCLES.map(o=>`<option ${o==='Monthly'?'selected':''}>${o}</option>`).join('')}</select></label><button class="btn">Add plan</button></form><p class="err" id="plErr"></p></div></details>${sec('work','Work done checkboxes',`${S.work.length} items techs can tick for the customer message`)}<p class="small">These appear on every tech's checklist under Chemicals added. Whatever they tick goes into the customer's message, so keep each one short and written for the customer. Edit a line to reword it, the arrow moves it up the list, × removes it.</p>
+  <label>Tier${tierSel(1,'name="tier"')}</label><label>Training${trSel(null,'name="trainer"')}</label></div><p class="err" id="empErr"></p><button class="btn">Add employee</button></form></div></details>${sec('plans','Service plans',`${S.plans.length} plans · visit frequency and drain & clean`)}<p class="small">Set the name, price, billing period, and what is included. Visit frequency fills the Board. Drain and clean is scheduled on its own, every 3 months unless you change it. The price here is the starting price; a customer keeps their own price until you move them to another plan. Delete a plan only when nobody is on it.</p>
+  ${U.planEdit?planForm(U.planEdit==='new'?null:editing):'<div class="row" style="margin-bottom:12px"><button type="button" class="btn" data-act="editplan" data-id="new">Add a plan</button></div>'}
+  <div class="pcards">${S.plans.map(planCard).join('')}</div></div></details>${sec('work','Work done checkboxes',`${S.work.length} items techs can tick for the customer message`)}<p class="small">These appear on every tech's checklist under Chemicals added. Whatever they tick goes into the customer's message, so keep each one short and written for the customer. Edit a line to reword it, the arrow moves it up the list, × removes it.</p>
   <ul class="jobs">${S.work.map((w,i)=>`<li class="row" style="flex-wrap:nowrap"><input data-ch="work" data-i="${i}" value="${esc(w)}" aria-label="Work item"><button type="button" class="x" data-act="upwork" data-i="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button type="button" class="x" data-act="delwork" data-i="${i}" aria-label="Remove ${esc(w)}">×</button></li>`).join('')||'<li class="mut">No items yet.</li>'}</ul>
   <form data-form="newwork" class="row" style="margin-top:12px;flex-wrap:nowrap"><input name="n" placeholder="New item, e.g. Replaced the cover straps" aria-label="New work item"><button class="btn">Add</button></form><p class="err" id="wkErr"></p></div></details>${sec('chem','Chemicals techs can log',`${S.chems.length} chemicals`)}<p class="small">Edit a name to rename it, × to remove one you don't stock. Changes show on every checklist right away.</p>
   <ul class="jobs">${S.chems.map((n,i)=>`<li class="row" style="flex-wrap:nowrap"><input data-ch="chem" data-i="${i}" value="${esc(n)}" aria-label="Chemical name"><button type="button" class="x" data-act="delchem" data-i="${i}" aria-label="Remove ${esc(n)}">×</button></li>`).join('')||'<li class="mut">No chemicals yet.</li>'}</ul>
@@ -564,9 +812,11 @@ function boardHTML(){
   const d=U.date,all=S.jobs.filter(j=>j.date===d),rs=crew().map(t=>({t,...route(t.id,d)})),un=all.filter(j=>!j.tid);
   const iss=all.filter(j=>j.report&&(j.report.issue||flags(j.report).length)).length;
   const custs=[...S.customers].sort((a,b)=>a.name.localeCompare(b.name));
+  const rec=all.filter(j=>j.auto).length,drains=all.filter(j=>j.auto==='drain').length;
   return `<section class="band top"><div class="in"><div class="toprow"><h1>${d===TODAY?"Today's board":'Board for '+fmtDate(d)}</h1>
   <div class="row"><button class="btn ghost sm" data-act="day" data-n="-1">Prev day</button><input type="date" data-ch="date" value="${d}" aria-label="Date"><button class="btn ghost sm" data-act="day" data-n="1">Next day</button></div></div>
-  <div class="stats">${stat(all.length,'jobs scheduled')}${stat(all.filter(j=>j.status==='done').length,'completed')}${stat(un.length,'unassigned',1)}${stat(iss,'need attention',1)}</div></div></section>
+  <div class="stats">${stat(all.length,'jobs scheduled')}${stat(all.filter(j=>j.status==='done').length,'completed')}${stat(un.length,'unassigned',1)}${stat(iss,'need attention',1)}</div>
+  ${rec?`<p style="margin:10px 0 0">${rec} recurring plan visit${rec===1?'':'s'}${drains?`, including ${drains} drain and clean`:''}.</p>`:''}</div></section>
   <section class="band"><div class="in">${U.flash?`<div class="flash${U.ok?' ok':''}">${esc(U.flash)}</div>`:''}<div class="split"><div class="map">${mapSVG(rs,un)}</div><div>
   <form class="panel" data-form="addjob"><h3>Add a job</h3><div class="grid2"><label>Customer<select name="cid">${custs.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
   <label>Date<input type="date" name="date" value="${d}"></label></div>
@@ -599,23 +849,27 @@ function custHTML(){
   const days=c=>c.nextBill?Math.round((pd(c.nextBill)-pd(TODAY))/864e5):null;
   const soon=S.customers.filter(c=>{const n=days(c);return n!==null&&n<=7}).length;
   const list=[...S.customers].sort((a,b)=>a.name.localeCompare(b.name));
+  const nSug=S.customers.filter(suggestion).length;
   return `<section class="band top"><div class="in"><div class="toprow"><h1>Customers</h1><button class="btn" data-act="editcust" data-id="new">Add customer</button></div>
-  <div class="stats">${stat(S.customers.length,'customers')}${stat(S.customers.filter(c=>!isOnce(c)).length,'on a plan')}${stat(S.customers.filter(isOnce).length,'one-time')}${stat(soon,'renewing within 7 days',1)}</div></div></section>
-  <section class="band"><div class="in">${U.edit?custForm():''}${U.hist&&cById(U.hist)?`<div class="panel" style="margin-bottom:20px"><div class="toprow"><h2 style="margin:0">${esc(cById(U.hist).name)}</h2><button class="btn ghost sm" data-act="closehist">Close</button></div><p class="small">${esc(cById(U.hist).addr)} · ${esc(cById(U.hist).phone)}</p>${histHTML(cById(U.hist))}</div>`:''}<input data-in="q" placeholder="Search name, address or phone" aria-label="Search customers" style="max-width:420px;margin-bottom:12px">
+  <div class="stats">${stat(S.customers.length,'customers')}${stat(S.customers.filter(c=>!isOnce(c)).length,'on a plan')}${stat(nSug,'suggestions',1)}${stat(soon,'renewing within 7 days',1)}</div></div></section>
+  <section class="band"><div class="in">${U.flash?`<div class="flash${U.ok?' ok':''}">${esc(U.flash)}</div>`:''}${U.edit?custForm():''}${U.hist&&cById(U.hist)?`<div class="panel" style="margin-bottom:20px"><div class="toprow"><h2 style="margin:0">${esc(cById(U.hist).name)}</h2><button class="btn ghost sm" data-act="closehist">Close</button></div><p class="small">${esc(cById(U.hist).addr)} · ${esc(cById(U.hist).phone)} · ${esc(cById(U.hist).plan)}</p>${planPanel(cById(U.hist))}${histHTML(cById(U.hist))}</div>`:''}${sugList()}<input data-in="q" placeholder="Search name, address, phone or suggestion" aria-label="Search customers" style="max-width:420px;margin-bottom:12px">
   <table class="stack"><thead><tr><th>Name</th><th>Address</th><th>Phone</th><th>Plan</th><th>Next billing</th><th>Last service</th><th></th></tr></thead><tbody>
-  ${list.map(c=>{const n=days(c);return `<tr data-s="${esc((c.name+' '+c.addr+' '+c.phone).toLowerCase())}"><td>${payMark(c)}<b>${esc(c.name)}</b>${alertsOf(c.id).length?` <span class="tag coral nw">${alertsOf(c.id).length} to watch</span>`:''}</td><td>${esc(c.addr)}</td><td class="nw">${esc(c.phone)}</td>
+  ${list.map(c=>{const n=days(c),s=suggestion(c);return `<tr data-s="${esc((c.name+' '+c.addr+' '+c.phone+' '+(s?s.label:'')).toLowerCase())}"><td>${payMark(c)}<b>${esc(c.name)}</b>${alertsOf(c.id).length?` <span class="tag coral nw">${alertsOf(c.id).length} to watch</span>`:''}${s?`<div style="margin-top:4px"><span class="tag ${s.kind==='drain'?'coral':'aq'}">${esc(s.label)}</span></div>`:''}</td><td>${esc(c.addr)}</td><td class="nw">${esc(c.phone)}</td>
   <td>${esc(c.plan)} <span class="mut nw">$${esc(c.price)}</span></td><td class="nw">${c.nextBill?esc(fmtDate(c.nextBill))+(n<=7?` <span class="tag ${n<0?'coral':'aq'}">${n<0?'overdue':n===0?'today':'in '+n+'d'}</span>`:''):'—'}</td>
-  <td class="nw">${last(c.id)}</td><td class="nw"><button class="btn sm" data-act="hist" data-id="${c.id}">History & notes</button> <button class="btn ghost sm" data-act="editcust" data-id="${c.id}">Edit</button></td></tr>`}).join('')}</tbody></table></div></section>`;
+  <td class="nw">${last(c.id)}</td><td class="nw"><button class="btn sm" data-act="hist" data-id="${c.id}">Profile</button> <button class="btn ghost sm" data-act="editcust" data-id="${c.id}">Edit</button></td></tr>`}).join('')}</tbody></table></div></section>`;
 }
 function custForm(){
-  const c=U.edit==='new'?{name:'',phone:'',addr:'',gate:'',tub:'',notes:'',plan:'Monthly',price:89,nextBill:addDays(TODAY,30),san:'Chlorine',x:7,y:5}:cById(U.edit);
-  const f=(k,l,t='text')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(c[k])}"></label>`;
+  const c=U.edit==='new'?{name:'',phone:'',addr:'',gate:'',tub:'',notes:'',plan:'Monthly',price:89,nextBill:addDays(TODAY,30),san:'Chlorine',payBy:'Card',visitMode:'',visitDays:14,x:7,y:5}:cById(U.edit);
+  const fp=planOf(c),f=(k,l,t='text')=>`<label>${l}<input name="${k}" type="${t}" value="${esc(c[k]??'')}"></label>`;
   return `<form class="panel" data-form="cust" style="margin-bottom:20px"><h2>${U.edit==='new'?'New customer':'Edit '+esc(c.name)}</h2><div class="split"><div><div class="grid2">
   ${f('name','Name')}${f('phone','Mobile number','tel')}${f('addr','Street address (house number first)')}${f('gate','Gate / access')}${f('tub','Tub location and model')}
   <label>Sanitizer<select name="san">${['Chlorine','Bromine'].map(o=>`<option ${o===c.san?'selected':''}>${o}</option>`).join('')}</select></label>
-  <label>Service plan<select name="plan" data-ch="planpick">${[...new Set([...S.plans.map(p=>p.name),c.plan])].map(o=>`<option ${o===c.plan?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
+  <label>Service plan<select name="plan" data-ch="planpick">${[...new Set([...S.plans.map(p=>p.name),c.plan].filter(Boolean))].map(o=>`<option ${o===c.plan?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
+  <label>Visit frequency<select name="visitMode"><option value="" data-same ${!c.visitMode?'selected':''}>Same as the plan${fp?' ('+esc(freqText(fp))+')':''}</option>${FREQ_OPTS.map(([id,label])=>`<option value="${id}" ${c.visitMode===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label>
   ${f('price','Price per period ($)','number')}${f('nextBill','Next billing / renewal date','date')}
   <label>Usually pays by<select name="payBy">${PAYBY.map(o=>`<option ${o===(c.payBy||'Card')?'selected':''}>${o}</option>`).join('')}</select></label></div>
+  <p class="small" data-planhint style="margin:8px 0 0">${fp?esc(freqText(fp)+'. '+drainText(fp)+'. '+(fp.includes||'')):'Pick a plan to see what is included.'}</p>
+  <label data-custom ${c.visitMode==='custom'?'':'hidden'}>Custom interval, in days<input name="visitDays" type="number" min="1" max="365" value="${esc(c.visitDays||14)}" style="max-width:160px"></label>
   <label style="margin-top:10px">Notes for techs<textarea name="notes">${esc(c.notes)}</textarea></label></div>
   <div><p class="lab"><b>Location</b> <span class="small">tap the map to place the house. A live version looks this up from the address.</span></p>
   <div class="map pickmap"><svg id="picker" viewBox="0 0 140 100">${mapSVG([]).replace(/^<svg[^>]*>|<\/svg>$/g,'')}${S.customers.map(o=>`<circle cx="${o.x*10}" cy="${o.y*10}" r="1.6" fill="#8aa0a4"/>`).join('')}<circle id="pk" cx="${c.x*10}" cy="${c.y*10}" r="3.6" fill="var(--coral)" stroke="#fff" stroke-width=".9"/></svg></div>
@@ -828,6 +1082,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
   if(a!=='reset')U.reset=0;if(a!=='rmemp')U.rmEmp=null;if(a!=='delplan')U.rmPlan=null;
   if(a==='copymsg'||a==='copyphone'){const x=S.msgs[+b.dataset.i];copyText(a==='copymsg'?x.body:x.phone,b,()=>{if(a==='copymsg'){x.copied=true;if(x.kind==='Payment reminder'&&cById(x.cid))cById(x.cid).reminded=Date.now();save();setTimeout(()=>{const y=scrollY;render();scrollTo(0,y)},900)}});return}
+  if(a==='copysug'){const c=cById(id),sug=c&&suggestion(c);if(sug)copyText(sugText(c,sug),b);return}
   if(a==='collect'){U.collect=U.collect===id?null:id;U.remind=null}
   if(a==='applypaid'){let p=0,u=0;for(const[cid,v]of Object.entries(U.pend||{})){const c=cById(cid);if(!c||v===!!c.paid)continue;const d=dueOf(c);c.pays=c.pays||[];
       if(v){c.paid=true;c.pays.push({at:Date.now(),amt:amtOf(c),method:c.payBy||'Not recorded',due:d});p++}
@@ -835,9 +1090,9 @@ document.addEventListener('click',e=>{
     U.pend={};U.collect=null;U.remind=null;U.flash=[p?`${p} marked paid`:'',u?`${u} moved back to unpaid`:''].filter(Boolean).join(', ')+'.';save()}
   if(a==='clearpaid')U.pend={};
   if(a==='remind'){if(U.remind===id)U.remind=null;else{const c=cById(id);S.msgs.push({at:Date.now(),to:c.name,phone:c.phone,kind:'Payment reminder',body:remindText(c),cid:c.id});U.remind=id;U.collect=null;save()}}
-  if(a==='delplan'){const p=S.plans.find(x=>x.id===id),n=S.customers.filter(c=>c.plan===p.name).length;
-    if(n){U.flash=`${n} customer${n>1?'s are':' is'} on the ${p.name} plan. Move them to another plan on the Customers tab first.`}
-    else if(U.rmPlan!==id){U.rmPlan=id}else{S.plans=S.plans.filter(x=>x!==p);U.rmPlan=null;save()}}
+  if(a==='delplan'){const p=S.plans.find(x=>x.id===id);if(p){const n=S.customers.filter(c=>c.plan===p.name).length;
+    if(n){U.ok=false;U.flash=`${n} customer${n>1?'s are':' is'} on the ${p.name} plan. Move them with the list on this plan, then delete it.`}
+    else if(U.rmPlan!==id){U.rmPlan=id}else{S.plans=S.plans.filter(x=>x!==p);if(U.planEdit===id)U.planEdit=null;U.rmPlan=null;U.ok=true;U.flash=`${p.name} deleted.`;save()}}}
   if(a==='rmemp'){if(U.rmEmp!==id){U.rmEmp=id}else{const t=tech(id);t.removed=true;U.rmEmp=null;let n=0;
     for(const j of S.jobs)if(j.tid===id&&j.status!=='done'){j.tid=null;n++}
     for(const x of traineesOf(id))x.trainer=null;U.flash=`${t.name} removed.${n?` ${n} open job(s) moved to Unassigned on the Board.`:''} Past reports keep their name.`;save()}}
@@ -851,7 +1106,7 @@ document.addEventListener('click',e=>{
   else if(a==='optall'){const d=U.date,res=rebalance(d),un=S.jobs.filter(j=>j.date===d&&!j.tid).length;crew().forEach(t=>optimize(t.id,d));save();U.ok=true;
     U.flash=(res&&!res.moved&&Math.abs(res.to-res.from)<.05?'Routes are already split by area and in the shortest order. Nothing changed.':res?`Routes re-optimized by area. ${res.counts.map(([t,n])=>`${t.name.split(' ')[0]} ${n} job${n===1?'':'s'}${res.drains.find(x=>x[0]===t)[1]?` (${res.drains.find(x=>x[0]===t)[1]} drain${res.drains.find(x=>x[0]===t)[1]>1?'s':''})`:''}`).join(', ')}. ${res.moved} job${res.moved===1?'':'s'} moved between techs; total driving ${res.from.toFixed(1)} mi to ${res.to.toFixed(1)} mi.${res.to>res.from+.05?' That is a little more driving so the Drain & clean jobs are split between techs.':''}`:'There are no open jobs to re-optimize on this day.')+(un?` ${un} unassigned job${un===1?' was':'s were'} left alone: use Auto-assign all.`:'')}
   else if(a==='autoall'){let left=0;for(const j of S.jobs.filter(j=>j.date===U.date&&!j.tid))if(!autoAssign(j))left++;crew().forEach(t=>optimize(t.id,U.date));save();if(left)U.flash=`${left} job(s) left unassigned: there are no techs to give them to.`}
-  else if(a==='rmjob'){const j=jobById(id);S.jobs=S.jobs.filter(x=>x!==j);for(const o of S.jobs)if(o.fu&&o.fu.s==='scheduled'&&o.fu.jid===j.id){o.fu=o.fu.part?{s:'ordered',at:o.fu.at,part:o.fu.part,ord:o.fu.ord,by:o.fu.by}:undefined;if(!o.fu)delete o.fu;U.flash=`The follow-up visit for ${cOf(j).name} was removed, so its report is back in Follow-up.`}if(j.tid)optimize(j.tid,j.date);save()}
+  else if(a==='rmjob'){const j=jobById(id);if(j.auto){const c=cOf(j);if(c){c.skip=c.skip||[];const key=j.auto+'|'+j.date;if(!c.skip.includes(key))c.skip.push(key)}}S.jobs=S.jobs.filter(x=>x!==j);for(const o of S.jobs)if(o.fu&&o.fu.s==='scheduled'&&o.fu.jid===j.id){o.fu=o.fu.part?{s:'ordered',at:o.fu.at,part:o.fu.part,ord:o.fu.ord,by:o.fu.by}:undefined;if(!o.fu)delete o.fu;U.flash=`The follow-up visit for ${cOf(j).name} was removed, so its report is back in Follow-up.`}if(j.tid)optimize(j.tid,j.date);save()}
   else if(a==='editcust'){U.edit=id;scrollTo(0,0)}
   else if(a==='cancelcust')U.edit=null;
   else if(a==='addchem'||a==='rmchem'){const j=jobById(U.stop);j.draft=readCk();if(a==='addchem')j.draft.chems.push({n:'',a:''});else j.draft.chems.splice(+b.dataset.i,1);save()}
@@ -881,22 +1136,34 @@ document.addEventListener('click',e=>{
     finish(j,{training:true,ttype:d.type,brand:d.brand,steps:TTOTAL,of:TTOTAL,ph:'',sanr:'',alk:'',chems:[],work:[...TWORK],cnote:'',issue:false,note:'',tnote:(d.note||'').trim(),by:tech(S.session.tid).name},Date.now());save();scrollTo(0,0)}
   else if(a==='delwork'){S.work.splice(+b.dataset.i,1);save()}
   else if(a==='upwork'){const i=+b.dataset.i;if(i>0){[S.work[i-1],S.work[i]]=[S.work[i],S.work[i-1]];save()}}
-  else if(a==='reset'){if(!U.reset){U.reset=1}else{U.reset=0;const s=S.session;seed();S.session=s;U.stop=null;U.edit=null;U.date=TODAY;save()}}
+  else if(a==='editplan'){U.planEdit=id;U.tab='settings';U.sopen=U.sopen||{};U.sopen.plans=true;scrollTo(0,0)}
+  else if(a==='cancelplan')U.planEdit=null;
+  else if(a==='schedsug'){const c=cById(id);if(c){const ex=S.jobs.find(j=>j.cid===c.id&&j.type==='Drain & clean'&&j.status!=='done'&&j.date>=TODAY);
+    if(ex){U.ok=true;U.flash=`${c.name} already has a drain and clean on ${fmtDate(ex.date)}.`}
+    else{const date=addDays(TODAY,2),j={id:nextId(),cid:c.id,date,tid:null,status:'scheduled',order:99,type:'Drain & clean',urgent:false,details:'Scheduled from the drain and clean suggestion. Purge lines, scrub the shell, refill and balance.'};S.jobs.push(j);
+      if(autoAssign(j)&&j.tid){optimize(j.tid,date);U.flash=`Drain and clean for ${c.name} is on the Board for ${fmtDate(date)} with ${tech(j.tid).name}.`}
+      else U.flash=`Drain and clean for ${c.name} is on the Board for ${fmtDate(date)}, still unassigned.`;U.ok=true;save()}}}
+  else if(a==='applysug'){const c=cById(id),sug=c&&suggestion(c);if(c&&sug&&sug.kind==='upgrade'){const done=S.jobs.filter(j=>j.cid===c.id&&j.status==='done').length;setCustomerPlan(c,sug.target.name);U.ok=true;U.flash=`${c.name} is now on ${sug.target.name} at $${c.price}. Future visits follow that plan. ${done} past visit${done===1?'':'s'} kept.`;save()}}
+  else if(a==='reset'){if(!U.reset){U.reset=1}else{U.reset=0;const s=S.session;seed();S.session=s;S.ready=true;U.stop=null;U.edit=null;U.hist=null;U.planEdit=null;U.date=TODAY;save()}}
   render();
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.sec){U.sopen=U.sopen||{};U.sopen[d.dataset.sec]=d.open}},true);
 document.addEventListener('change',e=>{
-  const el=e.target,ch=el.dataset.ch;if(!ch)return;
+  const el=e.target,ch=el.dataset.ch,form=el.form;
+  if(form&&(form.dataset.form==='plan'||form.dataset.form==='cust')){
+    if(el.name==='visitMode'){const row=form.querySelector('[data-custom]');if(row)row.hidden=el.value!=='custom'}
+    if(el.name==='drain'){const row=form.querySelector('[data-drainmos]');if(row)row.hidden=!el.checked}}
+  if(!ch)return;
   if(ch==='date'&&el.value){U.date=el.value;render()}
   if(ch==='paid'){const c=cById(el.dataset.id),P=U.pend=U.pend||{};if(el.checked===!!c.paid)delete P[c.id];else P[c.id]=el.checked;
     const y=scrollY;render();scrollTo(0,y);return}
   if(ch==='needfill'){const j=jobById(U.stop);j.fill={...(j.fill||{}),need:el.checked};save();render()}
   if(ch==='sdate'&&el.value){U.sdate=el.value;render()}
-  if(ch==='planpick'){const p=S.plans.find(x=>x.name===el.value),pr=el.form&&el.form.querySelector('[name=price]');if(p&&pr)pr.value=p.price}
-  if(ch==='plan'){const p=S.plans.find(x=>x.id===el.dataset.id),f=el.dataset.f,v=el.value.trim();
-    if(f==='name'){if(!v||S.plans.some(x=>x!==p&&x.name.toLowerCase()===v.toLowerCase())){U.flash=v?`There is already a plan called ${v}.`:'A plan needs a name.';render();return}
-      for(const c of S.customers)if(c.plan===p.name)c.plan=v;p.name=v}
-    else if(f==='price')p.price=Math.max(0,+v||0);else p.cycle=v;save();render()}
+  if(ch==='planpick'){const p=S.plans.find(x=>x.name===el.value),form=el.form;if(!p||!form)return;const pr=form.querySelector('[name=price]');if(pr)pr.value=p.price;const hint=form.querySelector('[data-planhint]');if(hint)hint.textContent=`${freqText(p)}. ${drainText(p)}. ${p.includes||''}`;const same=form.querySelector('[data-same]');if(same)same.textContent='Same as the plan ('+freqText(p)+')'}
+  if(ch==='moveplan'){const c=cById(el.dataset.id),name=el.value;if(!c||!name||name===c.plan)return;const done=S.jobs.filter(j=>j.cid===c.id&&j.status==='done').length;setCustomerPlan(c,name);U.ok=true;U.sopen=U.sopen||{};U.sopen.plans=true;U.flash=`${c.name} is now on ${name} at $${c.price}. Future visits follow that plan. ${done} past visit${done===1?'':'s'} kept.`;save();const y=scrollY;render();scrollTo(0,y);return}
+  if(ch==='custplan'){const c=cById(el.dataset.id);if(!c||el.value===c.plan)return;const done=S.jobs.filter(j=>j.cid===c.id&&j.status==='done').length;setCustomerPlan(c,el.value);U.ok=true;U.flash=`${c.name} is now on ${c.plan}. Future visits were updated. ${done} past visit${done===1?'':'s'} kept.`;save();const y=scrollY;render();scrollTo(0,y);return}
+  if(ch==='custfreq'){const c=cById(el.dataset.id);if(!c)return;c.visitMode=el.value;if(el.value==='custom'&&!(+c.visitDays>0))c.visitDays=14;c.skip=[];ensureCustomer(c);U.ok=true;U.flash=el.value?`${c.name} now visits ${freqPhrase(freqSpec(c.visitMode,c.visitDays))}. Future visits were updated.`:`${c.name} follows the ${c.plan} frequency again.`;save();const y=scrollY;render();scrollTo(0,y);return}
+  if(ch==='custdays'){const c=cById(el.dataset.id);if(!c)return;c.visitMode='custom';c.visitDays=Math.min(365,Math.max(1,+el.value||14));c.skip=[];ensureCustomer(c);U.ok=true;U.flash=`${c.name} now visits every ${c.visitDays} days. Future visits were updated.`;save();const y=scrollY;render();scrollTo(0,y);return}
   if(ch==='tier'){tech(el.dataset.id).tier=+el.value;save();render()}
   if(ch==='trainer'){const t=tech(el.dataset.id),v=el.value||null;
     if(v&&traineesOf(t.id).length){U.flash=`${t.name} is training someone, so they can't also be in training. Move their trainee first.`;render();return}
@@ -937,16 +1204,27 @@ document.addEventListener('submit',e=>{
       d.fill=j.fill&&j.fill.end?{mins:Math.max(1,Math.round((j.fill.end-j.fill.start)/6e4)),start:j.fill.start,end:j.fill.end}:null;if(miss.length){$('#ckErr').textContent='Still needed: '+miss.join(', ')+'.';return}
       delete j.draft;finish(j,d,Date.now());save();scrollTo(0,0);break}
     case 'cust':{if(!g('name')||!/^\d+\s+\S/.test(g('addr'))){$('#cuErr').textContent='Add a name and a street address that starts with the house number.';return}
-      const o={name:g('name'),phone:g('phone'),addr:g('addr'),gate:g('gate'),tub:g('tub'),notes:g('notes'),plan:g('plan'),price:+g('price')||0,nextBill:(()=>{const cy=S.plans.find(p=>p.name===g('plan'))?.cycle||g('plan');return cy==='One-time'?'':g('nextBill')||nextCycle(TODAY,cy)})(),san:g('san'),payBy:g('payBy'),x:+g('x'),y:+g('y')};
-      if(U.edit==='new')S.customers.push({id:'c'+Date.now(),paid:false,pays:[],...o});else Object.assign(cById(U.edit),o);U.edit=null;save();break}
+      const o={name:g('name'),phone:g('phone'),addr:g('addr'),gate:g('gate'),tub:g('tub'),notes:g('notes'),plan:g('plan'),price:+g('price')||0,nextBill:(()=>{const cy=S.plans.find(p=>p.name===g('plan'))?.cycle||g('plan');return cy==='One-time'?'':g('nextBill')||nextCycle(TODAY,cy)})(),san:g('san'),payBy:g('payBy'),visitMode:g('visitMode'),visitDays:Math.min(365,Math.max(1,+g('visitDays')||14)),x:+g('x'),y:+g('y')};
+      let c;if(U.edit==='new'){c={id:'c'+Date.now(),paid:false,pays:[],skip:[],visitAnchor:TODAY,...o};S.customers.push(c)}
+      else{c=cById(U.edit);const changed=c.plan!==o.plan||(c.visitMode||'')!==(o.visitMode||'')||(+c.visitDays||0)!==+o.visitDays;if(changed)c.skip=[];Object.assign(c,o);if(!c.visitAnchor)c.visitAnchor=TODAY}
+      ensureCustomer(c);U.edit=null;U.ok=true;U.flash=`${c.name} saved. Upcoming visits follow the ${c.plan} plan${c.visitMode?', with a custom frequency':''}.`;save();break}
     case 'newemp':{const name=g('name'),pin=g('pin');
       if(!name){$('#empErr').textContent='Add a name.';return}
       if(!/^\d{4}$/.test(pin)||pin==='1234'||S.techs.some(t=>!t.removed&&t.pin===pin)){$('#empErr').textContent='Pick a 4-digit PIN nobody else uses.';return}
       const used=staff().map(t=>t.color);S.techs.push({id:'t'+Date.now(),name,pin,tier:+g('tier')||1,trainer:g('trainer')||null,color:COLORS.find(c=>!used.includes(c))||COLORS[S.techs.length%COLORS.length]});
       U.flash=`${name} added. They can sign in with PIN ${pin}.`;save();break}
-    case 'newplan':{const name=g('name');if(!name){$('#plErr').textContent='Give the plan a name.';return}
-      if(S.plans.some(p=>p.name.toLowerCase()===name.toLowerCase())){$('#plErr').textContent=`There is already a plan called ${name}.`;return}
-      S.plans.push({id:'p'+Date.now(),name,price:Math.max(0,+g('price')||0),cycle:g('cycle')});save();break}
+    case 'plan':{const id=form.dataset.id,name=g('name');
+      if(!name){$('#plErr').textContent='Give the plan a name.';return}
+      if(S.plans.some(p=>p.name.toLowerCase()===name.toLowerCase()&&p.id!==id)){$('#plErr').textContent=`There is already a plan called ${name}.`;return}
+      const visitMode=g('visitMode')||'none';
+      const rec={name,price:Math.max(0,+g('price')||0),cycle:g('cycle')||'Monthly',includes:g('includes'),visitMode,
+        visitDays:visitMode==='custom'?Math.min(365,Math.max(1,+g('visitDays')||14)):({weekly:7,biweekly:14,monthly:30}[visitMode]||0),
+        drain:!!f.get('drain'),drainMonths:Math.min(24,Math.max(1,+g('drainMonths')||3))};
+      const prev=id&&S.plans.find(p=>p.id===id);
+      if(!prev)S.plans.push({id:'p'+Date.now(),...rec});
+      else{const old=prev.name,cadence=prev.visitMode!==rec.visitMode||+prev.visitDays!==+rec.visitDays||!!prev.drain!==rec.drain||+(prev.drainMonths||3)!==+rec.drainMonths;Object.assign(prev,rec);
+        for(const c of S.customers)if(c.plan===old){c.plan=rec.name;if(cadence){c.skip=[];ensureCustomer(c)}}}
+      U.planEdit=null;U.ok=true;U.sopen=U.sopen||{};U.sopen.plans=true;U.flash=prev?`${name} saved. Future visits were updated where the schedule changed.`:`${name} added. Assign it from a customer profile or another plan's list.`;save();break}
     case 'clog':{const c=cById(form.dataset.cid),t=g('t');if(!t)return;(c.log=c.log||[]).push({at:Date.now(),by:whoAmI(),text:t});save();break}
     case 'collect':{const c=cById(form.dataset.cid),amt=+g('amt');if(!(amt>0)){$('#coErr').textContent='Enter the amount collected.';return}
       if(U.pend)delete U.pend[c.id];c.paid=true;c.payBy=g('method');(c.pays=c.pays||[]).push({at:Date.now(),amt,method:g('method'),due:dueOf(c),note:g('note')});U.collect=null;
@@ -979,6 +1257,6 @@ function tick(){
     if(f.ring&&Math.floor(now/1e3)%4===0){beep();try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}}
 }
 setInterval(tick,1000);
-S=load();if(!S)seed();rollBills();render();
+S=load();if(!S)seed();S.ready=true;normalize();rollBills();render();
 }
 </script></body></html>
