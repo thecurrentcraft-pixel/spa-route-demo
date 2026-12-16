@@ -159,7 +159,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}th{text-align:left;font
 .sug{display:flex;flex-wrap:wrap;gap:10px 14px;justify-content:space-between;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
 .sug .sms{margin-top:6px}
 .planbox{margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
-@media(max-width:600px){.pcard .job{grid-template-columns:minmax(0,1fr)}.sug .row{width:100%}}
+@media(max-width:600px){.pcard .job{grid-template-columns:minmax(0,1fr)}.sug .row,.savebar{width:100%}.savebar .btn{flex:1}}
 @media(max-width:900px){.split,.cols,.login{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.chem{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) auto}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
@@ -663,7 +663,8 @@ function render(){
   app.innerHTML=`<header class="bar"><div class="brand">${logo}Spa Route</div>${m?`<nav>${tabs.map(([k,l])=>`<button data-act="tab" data-t="${k}" aria-current="${U.tab===k}">${l}</button>`).join('')}</nav>`:'<nav></nav>'}
   <span class="who">${esc(me)}</span><button class="linkbtn" data-act="logout">Sign out</button></header>
   ${!m||U.tab==='myroute'?fillBar():''}${m?({board:boardHTML,myroute:techHTML,completed:statsHTML,customers:custHTML,billing:billHTML,reports:repsHTML,texts:textsHTML,settings:setHTML})[U.tab]():techHTML()}${footHTML()}`;tick();drawQR();
-  U.flash='';U.ok=false;if(U.stop)updCk();
+  if(U.focusPlan){const el=document.querySelector(`[data-plan="${CSS.escape(U.focusPlan)}"]`);if(el)el.scrollIntoView({block:'nearest'});U.focusPlan=''}
+  U.flash='';U.ok=false;U.savedPlan='';U.savedCust='';if(U.stop)updCk();
 }
 function loginHTML(){
   const rs=crew().map(t=>({t,...route(t.id,TODAY)}));
@@ -726,9 +727,11 @@ function statsHTML(){
   ${ppl.map(t=>{const c=cv(t);return `<tr><td class="nw">${esc(nm(t))}</td>${days.map(d=>{const v=c.day[d]||0;return `<td class="num2" style="background:${v?`rgba(34,184,198,${(.12+.5*v/maxDay).toFixed(2)})`:'transparent'}">${v||''}</td>`}).join('')}<td class="num2"><b>${c.total}</b></td></tr>`}).join('')}</tbody></table></div>`:''}
   ${done.length?'':'<p class="mut">No completed jobs in this period.</p>'}</div></section>`;
 }
-function planForm(p){
+function planFields(p){
   const neu=!p;p=p||{name:'',price:99,cycle:'Monthly',includes:'',visitMode:'monthly',visitDays:14,drain:false,drainMonths:3};
-  return `<form class="panel pform" data-form="plan" data-id="${neu?'':p.id}"><h3 style="margin:0">${neu?'New service plan':'Edit '+esc(p.name)}</h3>
+  const custs=neu?[]:S.customers.filter(c=>c.plan===p.name).sort((a,b)=>a.name.localeCompare(b.name));
+  const others=neu?[]:S.plans.filter(x=>x.id!==p.id);
+  return `<form class="pform" data-form="plan" data-id="${neu?'':p.id}"><h3 style="margin:0">${neu?'New service plan':'Edit '+esc(p.name)}</h3>
   <div class="grid2"><label>Plan name<input name="name" value="${esc(p.name)}" placeholder="e.g. Complete Care" autocomplete="off"></label>
   <label>Price ($)<input name="price" type="number" min="0" step="1" value="${esc(p.price)}"></label>
   <label>Billing period<select name="cycle">${CYCLES.map(o=>`<option ${o===p.cycle?'selected':''}>${esc(o)}</option>`).join('')}</select></label>
@@ -737,18 +740,19 @@ function planForm(p){
   <label>What's included<textarea name="includes" placeholder="What the customer gets on this plan">${esc(p.includes||'')}</textarea></label>
   <label class="chk"><input type="checkbox" name="drain" ${p.drain?'checked':''}> Include a drain &amp; clean on this plan</label>
   <label data-drainmos ${p.drain?'':'hidden'}>Drain &amp; clean every how many months<input name="drainMonths" type="number" min="1" max="24" value="${esc(p.drainMonths||3)}" style="max-width:160px"></label>
-  <p class="small">Regular visits fill the Board for the next 6 weeks. A drain and clean is its own visit, separate from those. Saving a new frequency updates future visits and leaves finished jobs alone.</p>
-  <div class="row"><button class="btn">${neu?'Add plan':'Save plan'}</button><button type="button" class="btn ghost" data-act="cancelplan">Cancel</button></div><p class="err" id="plErr"></p></form>`;
+  ${custs.length?`<div class="q"><div class="lab">Customers on this plan</div><p class="small" style="margin:0 0 8px">A move is applied only when you press Save. Leave everyone on "Stay" to keep them here.</p>
+  ${custs.map(c=>`<label>${esc(c.name)}<select name="mv-${c.id}" aria-label="Plan for ${esc(c.name)}"><option value="">Stay on this plan</option>${others.map(o=>`<option value="${o.id}">Move to ${esc(o.name)}</option>`).join('')}</select></label>`).join('')}</div>`:''}
+  <p class="small">Nothing is saved until you press Save. A new frequency updates future visits and leaves finished jobs alone.</p>
+  <div class="row savebar"><button class="btn" type="submit">Save</button><button type="button" class="btn ghost" data-act="cancelplan">Cancel</button></div><p class="err" id="plErr"></p></form>`;
 }
 function planCard(p){
+  if(U.planEdit===p.id)return `<article class="pcard" data-plan="${p.id}">${planFields(p)}</article>`;
   const custs=S.customers.filter(c=>c.plan===p.name).sort((a,b)=>a.name.localeCompare(b.name));
-  const others=S.plans.filter(x=>x.id!==p.id);
-  return `<article class="pcard"><div class="toprow"><div><b style="font:700 18px Outfit,sans-serif">${esc(p.name)}</b><span class="small" style="display:block">$${esc(p.price)} · billed ${esc(cycleShort(p.cycle))} · ${esc(freqText(p))} · ${esc(drainText(p))}</span></div>
+  return `<article class="pcard" data-plan="${p.id}"><div class="toprow"><div><b style="font:700 18px Outfit,sans-serif">${esc(p.name)}</b>${U.savedPlan===p.id?' <span class="tag ok">Saved</span>':''}<span class="small" style="display:block">$${esc(p.price)} · billed ${esc(cycleShort(p.cycle))} · ${esc(freqText(p))} · ${esc(drainText(p))}</span></div>
   <div class="row"><button type="button" class="btn sm" data-act="editplan" data-id="${p.id}">Edit</button><button type="button" class="btn ghost sm" data-act="delplan" data-id="${p.id}">${U.rmPlan===p.id?'Click again to delete':'Delete'}</button></div></div>
   <p style="margin:0">${p.includes?esc(p.includes):'<span class="mut">Nothing listed under included yet.</span>'}</p>
   <details><summary class="small">${custs.length} customer${custs.length===1?'':'s'} on this plan</summary>
-  ${custs.length?`<ul class="jobs" style="margin-top:8px">${custs.map(c=>`<li class="job"><div><b>${esc(c.name)}</b><span class="small">${esc(c.addr)} · $${esc(c.price)}</span></div>
-  <div class="acts"><select data-ch="moveplan" data-id="${c.id}" aria-label="Plan for ${esc(c.name)}"><option value="${esc(p.name)}" selected>${esc(p.name)}</option>${others.map(o=>`<option value="${esc(o.name)}">${esc(o.name)}</option>`).join('')}</select></div></li>`).join('')}</ul>`:'<p class="small">No customers on this plan. You can delete it, or move someone here from another plan.</p>'}
+  ${custs.length?`<ul class="jobs" style="margin-top:8px">${custs.map(c=>`<li class="job" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(c.name)}</b><span class="small">${esc(c.addr)} · $${esc(c.price)}</span></div></li>`).join('')}</ul>`:'<p class="small">No customers on this plan. Press Edit if you want to move someone here from another plan, or delete it.</p>'}
   </details></article>`;
 }
 function sugBox(c,sug){
@@ -763,14 +767,20 @@ function sugBox(c,sug){
 function planPanel(c){
   const p=planOf(c),spec=custFreq(c),sug=suggestion(c);
   const upcoming=S.jobs.filter(j=>j.cid===c.id&&j.status!=='done'&&j.date>=TODAY).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,6);
+  const up=upcoming.length?`<p style="margin:8px 0 0"><b>Upcoming:</b> ${upcoming.map(j=>`${esc(fmtDate(j.date))} ${esc((j.type||'Regular maintenance').toLowerCase())}${j.auto?' · recurring':''}`).join(' · ')}</p>`:'<p class="small">No upcoming visits on the Board.</p>';
+  const tail=`${up}${sug?sugBox(c,sug):'<p class="okline" style="margin-top:8px">No plan suggestion right now.</p>'}`;
+  const saved=U.savedCust===c.id?' <span class="tag ok">Saved</span>':'';
+  if(U.custPlan!==c.id)return `<div class="q" data-plan="c:${c.id}"><div class="toprow"><h3 style="margin:0">Service plan${saved}</h3><button type="button" class="btn sm" data-act="editcplan" data-id="${c.id}">Edit</button></div>
+  <p style="margin:8px 0 0"><b>${esc(c.plan)}</b> <span class="mut">$${esc(c.price)}</span></p>
+  <p class="small" style="margin:4px 0 0">${p?`${esc(freqText(p))}. ${esc(drainText(p))}. ${esc(p.includes||'No included items listed.')}`:'This name is not a plan in Settings.'} ${spec.mode==='none'?'No automatic visits.':`On the schedule: ${esc(freqPhrase(spec))}.`}${c.visitMode?' Custom frequency.':''}</p>
+  ${tail}</div>`;
   const modes=[['',p?'Same as the plan ('+freqText(p)+')':'Same as the plan'],...FREQ_OPTS];
-  return `<div class="q"><h3>Service plan</h3><div class="grid2">
-  <label>Plan<select data-ch="custplan" data-id="${c.id}" aria-label="Plan for ${esc(c.name)}">${S.plans.map(o=>`<option value="${esc(o.name)}" ${o.name===c.plan?'selected':''}>${esc(o.name)} · $${esc(o.price)}</option>`).join('')}${S.plans.some(o=>o.name===c.plan)?'':`<option selected>${esc(c.plan)}</option>`}</select></label>
-  <label>Visit frequency<select data-ch="custfreq" data-id="${c.id}">${modes.map(([id,label])=>`<option value="${id}" ${(c.visitMode||'')===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label></div>
-  ${(c.visitMode==='custom')?`<label style="margin-top:8px">Custom interval, in days<input data-ch="custdays" data-id="${c.id}" type="number" min="1" max="365" value="${esc(c.visitDays||14)}" style="max-width:160px"></label>`:''}
-  <p class="small" style="margin:8px 0 0">${p?`${esc(freqText(p))}. ${esc(drainText(p))}. ${esc(p.includes||'No included items listed.')}`:'This name is not a plan in Settings.'} ${spec.mode==='none'?'No automatic visits.':`On the schedule: ${esc(freqPhrase(spec))}.`} Account price $${esc(c.price)}.</p>
-  ${upcoming.length?`<p style="margin:8px 0 0"><b>Upcoming:</b> ${upcoming.map(j=>`${esc(fmtDate(j.date))} ${esc((j.type||'Regular maintenance').toLowerCase())}${j.auto?' · recurring':''}`).join(' · ')}</p>`:'<p class="small">No upcoming visits on the Board.</p>'}
-  ${sug?sugBox(c,sug):'<p class="okline" style="margin-top:8px">No plan suggestion right now.</p>'}</div>`;
+  return `<div class="q" data-plan="c:${c.id}"><form class="pform" data-form="custplan" data-id="${c.id}"><div class="toprow"><h3 style="margin:0">Service plan</h3></div>
+  <div class="grid2"><label>Plan<select name="plan" aria-label="Plan for ${esc(c.name)}">${S.plans.map(o=>`<option value="${esc(o.name)}" ${o.name===c.plan?'selected':''}>${esc(o.name)} · $${esc(o.price)}</option>`).join('')}${S.plans.some(o=>o.name===c.plan)?'':`<option selected>${esc(c.plan)}</option>`}</select></label>
+  <label>Visit frequency<select name="visitMode">${modes.map(([id,label])=>`<option value="${id}" ${(c.visitMode||'')===id?'selected':''}>${esc(label)}</option>`).join('')}</select></label></div>
+  <label data-custom ${c.visitMode==='custom'?'':'hidden'}>Custom interval, in days<input name="visitDays" type="number" min="1" max="365" value="${esc(c.visitDays||14)}" style="max-width:160px"></label>
+  <p class="small">Nothing changes until you press Save. Past visits stay as they are.</p>
+  <div class="row savebar"><button class="btn" type="submit">Save</button><button type="button" class="btn ghost" data-act="cancelcplan">Cancel</button></div><p class="err" id="cpErr"></p></form>${tail}</div>`;
 }
 function sugList(){
   const items=S.customers.map(c=>({c,s:suggestion(c)})).filter(x=>x.s).sort((a,b)=>(a.s.kind===b.s.kind?0:a.s.kind==='drain'?-1:1)||a.c.name.localeCompare(b.c.name));
@@ -789,7 +799,6 @@ function setHTML(){
   const tierSel=(v,attrs)=>`<select ${attrs}>${TIERS.map((n,i)=>`<option value="${i+1}" ${i+1===(v||2)?'selected':''}>${n}</option>`).join('')}</select>`;
   const trSel=(t,attrs)=>`<select ${attrs}><option value="">Not in training</option>${staff().filter(o=>o!==t&&!o.trainer).map(o=>`<option value="${o.id}" ${t&&t.trainer===o.id?'selected':''}>Training with ${esc(o.name)}</option>`).join('')}</select>`;
   const so=U.sopen=U.sopen||{};if(U.planEdit)so.plans=true;const sec=(k,t,s)=>`<details class="panel sset" data-sec="${k}" ${so[k]?"open":""}><summary><span class="st"><b>${t}</b><span class="small">${s}</span></span></summary><div class="sbody">`;
-  const editing=U.planEdit==='new'?null:S.plans.find(p=>p.id===U.planEdit);
   return `<section class="band top"><div class="in"><h1>Settings</h1><p>Employees and their tiers, service plans, the chemical list techs pick from, and the business name used in customer messages.</p></div></section>
   <section class="band"><div class="in sets">${U.flash?`<div class="flash${U.ok?' ok':''}">${esc(U.flash)}</div>`:''}${sec('emp','Employees',`${staff().length} employees, tiers and trainees`)}
   <p class="small">An employee in training rides along on their trainer's route: they sign in with their own PIN, see and work the trainer's stops, and get no jobs of their own.</p>
@@ -797,8 +806,8 @@ function setHTML(){
   <div class="acts">${tierSel(t.tier,`data-ch="tier" data-id="${t.id}" aria-label="Tier for ${esc(t.name)}"`)}${trSel(t,`data-ch="trainer" data-id="${t.id}" aria-label="Training for ${esc(t.name)}"`)}
   <button type="button" class="btn ghost sm" data-act="rmemp" data-id="${t.id}">${U.rmEmp===t.id?'Click again to remove':'Remove'}</button></div></li>`).join('')||'<li class="mut">No employees yet.</li>'}</ul>
   <form data-form="newemp" style="margin-top:16px"><h3>Add an employee</h3><div class="grid2"><label>Name<input name="name" autocomplete="off"></label><label>4-digit PIN<input name="pin" inputmode="numeric" maxlength="4" autocomplete="off"></label>
-  <label>Tier${tierSel(1,'name="tier"')}</label><label>Training${trSel(null,'name="trainer"')}</label></div><p class="err" id="empErr"></p><button class="btn">Add employee</button></form></div></details>${sec('plans','Service plans',`${S.plans.length} plans · visit frequency and drain & clean`)}<p class="small">Set the name, price, billing period, and what is included. Visit frequency fills the Board. Drain and clean is scheduled on its own, every 3 months unless you change it. The price here is the starting price; a customer keeps their own price until you move them to another plan. Delete a plan only when nobody is on it.</p>
-  ${U.planEdit?planForm(U.planEdit==='new'?null:editing):'<div class="row" style="margin-bottom:12px"><button type="button" class="btn" data-act="editplan" data-id="new">Add a plan</button></div>'}
+  <label>Tier${tierSel(1,'name="tier"')}</label><label>Training${trSel(null,'name="trainer"')}</label></div><p class="err" id="empErr"></p><button class="btn">Add employee</button></form></div></details>${sec('plans','Service plans',`${S.plans.length} plans · visit frequency and drain & clean`)}<p class="small">Press Edit on a plan to unlock its name, price, billing period, what's included, visit frequency, and drain &amp; clean. Nothing changes until you press Save. The price here is the starting price; a customer keeps their own price until you move them.</p>
+  ${U.planEdit==='new'?`<article class="pcard" data-plan="new" style="margin-bottom:12px">${planFields(null)}</article>`:'<div class="row" style="margin-bottom:12px"><button type="button" class="btn" data-act="editplan" data-id="new">Add a plan</button></div>'}
   <div class="pcards">${S.plans.map(planCard).join('')}</div></div></details>${sec('work','Work done checkboxes',`${S.work.length} items techs can tick for the customer message`)}<p class="small">These appear on every tech's checklist under Chemicals added. Whatever they tick goes into the customer's message, so keep each one short and written for the customer. Edit a line to reword it, the arrow moves it up the list, × removes it.</p>
   <ul class="jobs">${S.work.map((w,i)=>`<li class="row" style="flex-wrap:nowrap"><input data-ch="work" data-i="${i}" value="${esc(w)}" aria-label="Work item"><button type="button" class="x" data-act="upwork" data-i="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button type="button" class="x" data-act="delwork" data-i="${i}" aria-label="Remove ${esc(w)}">×</button></li>`).join('')||'<li class="mut">No items yet.</li>'}</ul>
   <form data-form="newwork" class="row" style="margin-top:12px;flex-wrap:nowrap"><input name="n" placeholder="New item, e.g. Replaced the cover straps" aria-label="New work item"><button class="btn">Add</button></form><p class="err" id="wkErr"></p></div></details>${sec('chem','Chemicals techs can log',`${S.chems.length} chemicals`)}<p class="small">Edit a name to rename it, × to remove one you don't stock. Changes show on every checklist right away.</p>
@@ -1121,8 +1130,8 @@ document.addEventListener('click',e=>{
   else if(a==='unarch'){delete jobById(id).arch;U.flash=`Report for ${cOf(jobById(id)).name} restored.`;save()}
   else if(a==='archdone'){let n=0;for(const j of S.jobs)if(j.status==='done'&&!j.arch&&j.fu&&['done','declined'].includes(j.fu.s)){j.arch=Date.now();n++}U.flash=`${n} report${n===1?'':'s'} archived.`;save()}
   else if(a==='tview'){U.tview=b.dataset.v;U.stop=null}
-  else if(a==='hist'){U.hist=id;U.edit=null;scrollTo(0,0)}
-  else if(a==='closehist')U.hist=null;
+  else if(a==='hist'){U.hist=id;U.edit=null;U.custPlan=null;scrollTo(0,0)}
+  else if(a==='closehist'){U.hist=null;U.custPlan=null}
   else if(a==='phone')U.phone=!U.phone;
   else if(a==='copylink'){try{navigator.clipboard.writeText(APP_URL).then(()=>{b.textContent='Link copied'},()=>{b.textContent='Copy failed: select the link above'})}catch(err){b.textContent='Copy failed: select the link above'}return}
   else if(a==='snav'){const n=+b.dataset.n,P=U.per||'week',e0=U.sdate||TODAY;if(P==='month'){const d=pd(e0);d.setDate(1);d.setMonth(d.getMonth()+n);U.sdate=ymd(d)}else U.sdate=addDays(e0,n*{day:1,week:7,biweek:14}[P])}
@@ -1136,21 +1145,23 @@ document.addEventListener('click',e=>{
     finish(j,{training:true,ttype:d.type,brand:d.brand,steps:TTOTAL,of:TTOTAL,ph:'',sanr:'',alk:'',chems:[],work:[...TWORK],cnote:'',issue:false,note:'',tnote:(d.note||'').trim(),by:tech(S.session.tid).name},Date.now());save();scrollTo(0,0)}
   else if(a==='delwork'){S.work.splice(+b.dataset.i,1);save()}
   else if(a==='upwork'){const i=+b.dataset.i;if(i>0){[S.work[i-1],S.work[i]]=[S.work[i],S.work[i-1]];save()}}
-  else if(a==='editplan'){U.planEdit=id;U.tab='settings';U.sopen=U.sopen||{};U.sopen.plans=true;scrollTo(0,0)}
+  else if(a==='editplan'){U.planEdit=id;U.tab='settings';U.sopen=U.sopen||{};U.sopen.plans=true;U.focusPlan=id}
   else if(a==='cancelplan')U.planEdit=null;
+  else if(a==='editcplan'){U.custPlan=id;U.focusPlan='c:'+id}
+  else if(a==='cancelcplan')U.custPlan=null;
   else if(a==='schedsug'){const c=cById(id);if(c){const ex=S.jobs.find(j=>j.cid===c.id&&j.type==='Drain & clean'&&j.status!=='done'&&j.date>=TODAY);
     if(ex){U.ok=true;U.flash=`${c.name} already has a drain and clean on ${fmtDate(ex.date)}.`}
     else{const date=addDays(TODAY,2),j={id:nextId(),cid:c.id,date,tid:null,status:'scheduled',order:99,type:'Drain & clean',urgent:false,details:'Scheduled from the drain and clean suggestion. Purge lines, scrub the shell, refill and balance.'};S.jobs.push(j);
       if(autoAssign(j)&&j.tid){optimize(j.tid,date);U.flash=`Drain and clean for ${c.name} is on the Board for ${fmtDate(date)} with ${tech(j.tid).name}.`}
       else U.flash=`Drain and clean for ${c.name} is on the Board for ${fmtDate(date)}, still unassigned.`;U.ok=true;save()}}}
   else if(a==='applysug'){const c=cById(id),sug=c&&suggestion(c);if(c&&sug&&sug.kind==='upgrade'){const done=S.jobs.filter(j=>j.cid===c.id&&j.status==='done').length;setCustomerPlan(c,sug.target.name);U.ok=true;U.flash=`${c.name} is now on ${sug.target.name} at $${c.price}. Future visits follow that plan. ${done} past visit${done===1?'':'s'} kept.`;save()}}
-  else if(a==='reset'){if(!U.reset){U.reset=1}else{U.reset=0;const s=S.session;seed();S.session=s;S.ready=true;U.stop=null;U.edit=null;U.hist=null;U.planEdit=null;U.date=TODAY;save()}}
+  else if(a==='reset'){if(!U.reset){U.reset=1}else{U.reset=0;const s=S.session;seed();S.session=s;S.ready=true;U.stop=null;U.edit=null;U.hist=null;U.planEdit=null;U.custPlan=null;U.date=TODAY;save()}}
   render();
 });
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.sec){U.sopen=U.sopen||{};U.sopen[d.dataset.sec]=d.open}},true);
 document.addEventListener('change',e=>{
   const el=e.target,ch=el.dataset.ch,form=el.form;
-  if(form&&(form.dataset.form==='plan'||form.dataset.form==='cust')){
+  if(form&&(form.dataset.form==='plan'||form.dataset.form==='cust'||form.dataset.form==='custplan')){
     if(el.name==='visitMode'){const row=form.querySelector('[data-custom]');if(row)row.hidden=el.value!=='custom'}
     if(el.name==='drain'){const row=form.querySelector('[data-drainmos]');if(row)row.hidden=!el.checked}}
   if(!ch)return;
@@ -1160,10 +1171,6 @@ document.addEventListener('change',e=>{
   if(ch==='needfill'){const j=jobById(U.stop);j.fill={...(j.fill||{}),need:el.checked};save();render()}
   if(ch==='sdate'&&el.value){U.sdate=el.value;render()}
   if(ch==='planpick'){const p=S.plans.find(x=>x.name===el.value),form=el.form;if(!p||!form)return;const pr=form.querySelector('[name=price]');if(pr)pr.value=p.price;const hint=form.querySelector('[data-planhint]');if(hint)hint.textContent=`${freqText(p)}. ${drainText(p)}. ${p.includes||''}`;const same=form.querySelector('[data-same]');if(same)same.textContent='Same as the plan ('+freqText(p)+')'}
-  if(ch==='moveplan'){const c=cById(el.dataset.id),name=el.value;if(!c||!name||name===c.plan)return;const done=S.jobs.filter(j=>j.cid===c.id&&j.status==='done').length;setCustomerPlan(c,name);U.ok=true;U.sopen=U.sopen||{};U.sopen.plans=true;U.flash=`${c.name} is now on ${name} at $${c.price}. Future visits follow that plan. ${done} past visit${done===1?'':'s'} kept.`;save();const y=scrollY;render();scrollTo(0,y);return}
-  if(ch==='custplan'){const c=cById(el.dataset.id);if(!c||el.value===c.plan)return;const done=S.jobs.filter(j=>j.cid===c.id&&j.status==='done').length;setCustomerPlan(c,el.value);U.ok=true;U.flash=`${c.name} is now on ${c.plan}. Future visits were updated. ${done} past visit${done===1?'':'s'} kept.`;save();const y=scrollY;render();scrollTo(0,y);return}
-  if(ch==='custfreq'){const c=cById(el.dataset.id);if(!c)return;c.visitMode=el.value;if(el.value==='custom'&&!(+c.visitDays>0))c.visitDays=14;c.skip=[];ensureCustomer(c);U.ok=true;U.flash=el.value?`${c.name} now visits ${freqPhrase(freqSpec(c.visitMode,c.visitDays))}. Future visits were updated.`:`${c.name} follows the ${c.plan} frequency again.`;save();const y=scrollY;render();scrollTo(0,y);return}
-  if(ch==='custdays'){const c=cById(el.dataset.id);if(!c)return;c.visitMode='custom';c.visitDays=Math.min(365,Math.max(1,+el.value||14));c.skip=[];ensureCustomer(c);U.ok=true;U.flash=`${c.name} now visits every ${c.visitDays} days. Future visits were updated.`;save();const y=scrollY;render();scrollTo(0,y);return}
   if(ch==='tier'){tech(el.dataset.id).tier=+el.value;save();render()}
   if(ch==='trainer'){const t=tech(el.dataset.id),v=el.value||null;
     if(v&&traineesOf(t.id).length){U.flash=`${t.name} is training someone, so they can't also be in training. Move their trainee first.`;render();return}
@@ -1220,11 +1227,20 @@ document.addEventListener('submit',e=>{
       const rec={name,price:Math.max(0,+g('price')||0),cycle:g('cycle')||'Monthly',includes:g('includes'),visitMode,
         visitDays:visitMode==='custom'?Math.min(365,Math.max(1,+g('visitDays')||14)):({weekly:7,biweekly:14,monthly:30}[visitMode]||0),
         drain:!!f.get('drain'),drainMonths:Math.min(24,Math.max(1,+g('drainMonths')||3))};
+      let savedId=id;
       const prev=id&&S.plans.find(p=>p.id===id);
-      if(!prev)S.plans.push({id:'p'+Date.now(),...rec});
+      if(!prev){savedId='p'+Date.now();S.plans.push({id:savedId,...rec})}
       else{const old=prev.name,cadence=prev.visitMode!==rec.visitMode||+prev.visitDays!==+rec.visitDays||!!prev.drain!==rec.drain||+(prev.drainMonths||3)!==+rec.drainMonths;Object.assign(prev,rec);
-        for(const c of S.customers)if(c.plan===old){c.plan=rec.name;if(cadence){c.skip=[];ensureCustomer(c)}}}
-      U.planEdit=null;U.ok=true;U.sopen=U.sopen||{};U.sopen.plans=true;U.flash=prev?`${name} saved. Future visits were updated where the schedule changed.`:`${name} added. Assign it from a customer profile or another plan's list.`;save();break}
+        for(const c of S.customers)if(c.plan===old){c.plan=rec.name;if(cadence){c.skip=[];ensureCustomer(c)}}
+        for(const[k,v]of f.entries())if(String(k).startsWith('mv-')&&v){const c=cById(String(k).slice(3)),np=S.plans.find(x=>x.id===v);if(c&&np&&c.plan!==np.name)setCustomerPlan(c,np.name)}}
+      U.planEdit=null;U.savedPlan=savedId;U.focusPlan=savedId;U.ok=true;U.sopen=U.sopen||{};U.sopen.plans=true;U.flash='Saved';save();break}
+    case 'custplan':{const c=cById(form.dataset.id);if(!c)break;
+      const name=g('plan'),mode=g('visitMode'),days=Math.min(365,Math.max(1,+g('visitDays')||14));
+      const planChanged=c.plan!==name,freqChanged=(c.visitMode||'')!==mode||(mode==='custom'&&+c.visitDays!==days);
+      if(planChanged)setCustomerPlan(c,name);
+      if(mode){c.visitMode=mode;if(mode==='custom')c.visitDays=days;if(freqChanged){c.skip=[];ensureCustomer(c)}}
+      else if(c.visitMode){c.visitMode='';if(freqChanged){c.skip=[];ensureCustomer(c)}}
+      U.custPlan=null;U.savedCust=c.id;U.focusPlan='c:'+c.id;U.ok=true;U.flash='Saved';save();break}
     case 'clog':{const c=cById(form.dataset.cid),t=g('t');if(!t)return;(c.log=c.log||[]).push({at:Date.now(),by:whoAmI(),text:t});save();break}
     case 'collect':{const c=cById(form.dataset.cid),amt=+g('amt');if(!(amt>0)){$('#coErr').textContent='Enter the amount collected.';return}
       if(U.pend)delete U.pend[c.id];c.paid=true;c.payBy=g('method');(c.pays=c.pays||[]).push({at:Date.now(),amt,method:g('method'),due:dueOf(c),note:g('note')});U.collect=null;
